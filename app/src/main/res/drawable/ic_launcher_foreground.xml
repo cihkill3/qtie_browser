@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 런처 아이콘 전경 (W28-10): 열린 고리(Q)와 화살촉. 단색(monochrome) 층도 이것을 쓴다(모양만 쓰이고 색은 런처가 입힌다).
+     원본은 docs/release/store-assets/icon/qtie-icon-fg.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+  <path android:strokeColor="#FFFFFF" android:strokeWidth="9.5" android:strokeLineCap="round"
+      android:pathData="M51.684,72.858A19,19 0 1 1 70.929,62.626"/>
+  <path android:fillColor="#FFD84A"
+      android:pathData="M78.842,69.585Q80.676,68.787 78.926,67.817L62.308,58.606Q60.559,57.636 60.854,59.615L63.051,74.353Q63.345,76.331 65.180,75.532Z"/>
+</vector>

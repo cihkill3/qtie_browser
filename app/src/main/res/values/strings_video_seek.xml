@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_seek_label">%1$s\n%2$s / %3$s</string>
+    <string name="video_seek_cancel">Cancel</string>
+    <string name="video_seek_title">Swipe on video to seek</string>
+    <string name="video_seek_sum">Drag left or right on a full-screen video to move backward or forward</string>
+    <string name="video_seek_sens">Video swipe speed</string>
+    <string name="video_seek_sens_0">Slow (fast swipes move half as far)</string>
+    <string name="video_seek_sens_1">Normal</string>
+    <string name="video_seek_sens_2">Fast (fast swipes move twice as far)</string>
+    <string name="video_seek_exclude">Sites without video gestures</string>
+    <string name="video_seek_exclude_hint">One per line, e.g. example.com</string>
+    <string name="sound_after_touch_title">Keep sound on for sites you tapped</string>
+    <string name="sound_after_touch_sum">After you tap a site once in a tab, media can start with sound when you reload or move within that site. On a different site you need to tap again.</string>
+    <string name="video_rate_title">Two-finger speed control</string>
+    <string name="video_rate_sum">In a full-screen video, swipe up or down with two fingers to change the speed. Tap with two fingers for 1x.</string>
+</resources>

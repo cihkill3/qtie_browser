@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lp_new_tab">Open in new tab</string>
+    <string name="lp_background_tab">Open in background</string>
+    <string name="lp_incognito_tab">Open in incognito tab</string>
+    <string name="lp_open_external">Open in another app</string>
+    <string name="lp_copy_link">Copy link address</string>
+    <string name="lp_copy_link_text">Copy link text</string>
+    <string name="lp_share_link">Share link</string>
+    <string name="lp_open_image">Open image</string>
+    <string name="lp_save_image">Save image</string>
+    <string name="lp_search_image">Search image</string>
+    <string name="lp_copy_image_url">Copy image address</string>
+    <string name="lp_share_image">Share image</string>
+    <string name="lp_block">Add to ad blocking</string>
+    <string name="lp_copied">Copied</string>
+    <string name="lp_image">Image</string>
+    <string name="lp_rule_title">Add to ad blocking</string>
+    <string name="lp_rule_address">Block this address only</string>
+    <string name="lp_rule_domain">Block this whole domain</string>
+    <string name="lp_rule_element">Hide this element</string>
+    <string name="lp_rule_hint">Rule</string>
+    <string name="lp_rule_add">Add</string>
+    <string name="lp_rule_added">Rule added. Reload the page to apply.</string>
+</resources>

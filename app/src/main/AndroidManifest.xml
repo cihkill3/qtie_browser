@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 앱 코드는 직접 쓰지 않지만 WebView(Chromium)가 이 권한으로 네트워크 연결·전환을 감지한다. 빼면 연결이 끊겨도
+         페이지의 navigator.onLine이 true로 남고 online/offline 이벤트가 오지 않는다(W27, 에뮬레이터에서 확인). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- 포그라운드 서비스·알림 권한은 두지 않는다 (W28): Play판에는 백그라운드 재생·재생 알림이 없다(명세 D-24).
+         다운로드 알림은 시스템 DownloadManager가 띄운다. -->
+
+    <!-- <queries>는 두지 않는다 (W27): 앱은 다른 앱을 조회하지 않고(queryIntentActivities·resolveActivity 없음),
+         외부 앱 열기·공유는 startActivity와 시스템 선택 창으로 한다. -->
+
+    <application
+        android:name=".OrbitApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Orbit"
+        android:usesCleartextTraffic="true"
+        android:hardwareAccelerated="true"
+        android:largeHeap="false"
+        tools:targetApi="31">
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|density|uiMode"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Varsayılan tarayıcı olarak seçilebilmesi için -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:scheme="about" />
+            </intent-filter>
+
+            <!-- 다른 앱이 건네는 HTML·텍스트 파일 열기 (W29, 이메일 첨부 등). content:// 만 받는다: file:// 은 받지 않고,
+                 BROWSABLE도 넣지 않는다(웹 페이지의 링크로는 이 통로를 부르지 못한다). 받은 내용은 앱 캐시에 복사해서 연다(OpenedFiles). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="text/html" />
+                <data android:mimeType="application/xhtml+xml" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.WEB_SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.SettingsActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:label="@string/settings"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <activity
+            android:name=".ui.ListActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:parentActivityName=".ui.MainActivity" />
+        <activity
+            android:name=".ui.downloads.DownloadsActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:exported="false"
+            android:parentActivityName=".ui.MainActivity" />
+        <activity
+            android:name=".ui.filters.FiltersActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:exported="false"
+            android:parentActivityName=".ui.SettingsActivity" />
+        <activity
+            android:name=".ui.gesture.GestureSettingsActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:exported="false"
+            android:parentActivityName=".ui.SettingsActivity" />
+        <activity
+            android:name=".ui.chrome.AddressBarConfigActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:exported="false" />
+        <activity
+            android:name=".ui.bottombar.BottomBarConfigActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.WebappActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|density|uiMode"
+            android:launchMode="singleTop"
+            android:documentLaunchMode="intoExisting"
+            android:taskAffinity="com.orbit.browser.webapp" />
+
+        <activity
+            android:name=".ui.AboutActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:label="@string/settings_about"
+            android:parentActivityName=".ui.SettingsActivity" />
+
+        <!-- 파일 올리기에서 카메라 앱이 사진을 써 넣을 주소 (FilePick, W22). 밖에는 열지 않고 그때그때 권한만 준다. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.capture"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/capture_paths" />
+        </provider>
+    </application>
+</manifest>

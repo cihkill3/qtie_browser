@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    메인 화면 (명세 5.1): 탭 줄 → 주소창 → 콘텐츠 → 하단바.
+    상단 묶음(topChrome)과 하단바는 콘텐츠 위에 겹쳐 놓고 BarsController가 translationY로 옮긴다
+    (명세 5.4: 레이아웃을 다시 계산하지 않는다). webContainer의 위 여백은 상단 묶음 높이,
+    아래 여백은 그만큼 음수라 상단이 숨으면 콘텐츠가 올라와 빈틈이 생기지 않는다.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurfaceContainer">
+
+    <FrameLayout
+        android:id="@+id/browserRoot"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="true">
+
+        <!-- 당겨서 새로고침 (W4). 여백·translationY는 이 바깥 틀에 준다. -->
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/webRefresh"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+        <FrameLayout
+            android:id="@+id/webContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:descendantFocusability="afterDescendants"
+            android:focusable="true"
+            android:focusableInTouchMode="true">
+
+            <com.orbit.browser.ui.HomeView
+                android:id="@+id/homeView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:visibility="gone" />
+        </FrameLayout>
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <LinearLayout
+            android:id="@+id/topChrome"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:background="?attr/colorSurfaceContainer"
+            android:elevation="4dp"
+            android:foreground="@drawable/fg_hairline_bottom"
+            android:orientation="vertical"
+            android:outlineProvider="none">
+
+            <!-- 탭 줄: showTabStrip 설정으로 켜고 끈다 (휴대폰 포함). -->
+            <LinearLayout
+                android:id="@+id/tabStrip"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/tab_strip_height"
+                android:background="?attr/colorSurfaceContainer"
+                android:gravity="bottom"
+                android:orientation="horizontal"
+                android:paddingStart="6dp"
+                android:paddingEnd="4dp"
+                android:visibility="gone">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/tabStripList"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/tab_strip_item_height"
+                    android:overScrollMode="never"
+                    android:scrollbars="none" />
+
+                <ImageButton
+                    android:id="@+id/tabStripNew"
+                    android:layout_width="@dimen/touch_min"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center_vertical"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/new_tab"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    app:srcCompat="@drawable/ic_add"
+                    app:tint="?attr/colorOnSurface" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/bottomContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- 주소창 줄을 가로로 밀어 탭 전환 (W4-GESTURE) -->
+                <com.orbit.browser.ui.gesture.SwipeLayout
+                    android:id="@+id/addressSwipe"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                <!-- 주소창: 사이트 상태 │ 북마크 │ 주소/검색 입력 │ 메뉴 -->
+                <LinearLayout
+                    android:id="@+id/bottomBar"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/bottom_bar_height"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp">
+
+                    <ImageButton
+                        android:id="@+id/siteStatus"
+                        android:layout_width="@dimen/nav_button_size"
+                        android:layout_height="@dimen/nav_button_size"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/shield_title"
+                        android:padding="@dimen/nav_button_padding"
+                        android:scaleType="fitCenter"
+                        app:srcCompat="@drawable/ic_shield"
+                        app:tint="?attr/colorOnSurface" />
+
+                    <!-- 북마크 (W4): 누르면 현재 페이지 북마크 추가/해제, 길게 누르면 북마크 목록 -->
+                    <ImageButton
+                        android:id="@+id/bookmarkButton"
+                        android:layout_width="@dimen/nav_button_size"
+                        android:layout_height="@dimen/nav_button_size"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/bar_cmd_add_bookmark"
+                        android:padding="@dimen/nav_button_padding"
+                        android:scaleType="fitCenter"
+                        app:srcCompat="@drawable/ic_bookmark"
+                        app:tint="?attr/colorOnSurface" />
+
+                    <!-- 북마크 목록 (W5) -->
+                    <ImageButton
+                        android:id="@+id/bookmarksListButton"
+                        android:layout_width="@dimen/nav_button_size"
+                        android:layout_height="@dimen/nav_button_size"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/bookmarks"
+                        android:padding="@dimen/nav_button_padding"
+                        android:scaleType="fitCenter"
+                        app:srcCompat="@drawable/ic_bookmarks"
+                        app:tint="?attr/colorOnSurface" />
+
+                    <EditText
+                        android:id="@+id/urlBar"
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/omnibox_height"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:autofillHints="url"
+                        android:background="@drawable/bg_google_searchbox"
+                        android:imeOptions="actionGo|flagNoExtractUi"
+                        android:inputType="textUri"
+                        android:maxLines="1"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:selectAllOnFocus="true"
+                        android:singleLine="true"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textColorHint="?attr/colorOnSurfaceVariant"
+                        android:textSize="@dimen/omnibox_text_size"
+                        tools:text="google.com" />
+
+                    <ImageButton
+                        android:id="@+id/navMenu"
+                        android:layout_width="@dimen/nav_button_size"
+                        android:layout_height="@dimen/nav_button_size"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/menu"
+                        android:padding="@dimen/nav_button_padding"
+                        android:scaleType="fitCenter"
+                        app:srcCompat="@drawable/ic_more"
+                        app:tint="?attr/colorOnSurface" />
+                </LinearLayout>
+                </com.orbit.browser.ui.gesture.SwipeLayout>
+
+                <!-- 페이지에서 찾기 (W4-FIND): 주소창 바로 아래 -->
+                <include layout="@layout/view_find_bar" />
+
+                <!-- 검색 제안: 주소창 아래로 펼친다. -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/suggestions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/colorSurfaceContainer"
+                    android:maxHeight="280dp"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 하단바를 가로로 밀어 탭 전환 (W4-GESTURE). BarsController는 이 틀을 옮긴다. -->
+        <com.orbit.browser.ui.gesture.SwipeLayout
+            android:id="@+id/bottomSwipe"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:elevation="4dp"
+            android:outlineProvider="none">
+
+            <com.orbit.browser.ui.bottombar.BottomBarView
+                android:id="@+id/bottomBarView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_bar_bottom" />
+        </com.orbit.browser.ui.gesture.SwipeLayout>
+
+        <!-- 페이지 로딩 진행 막대 (W9): 위쪽 바와 따로 두고 MainActivity가 위치를 맞춘다.
+             바가 보이면 주소창 아래 경계, 바가 숨으면 화면 맨 위. 항상 보인다. -->
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/pageProgress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:elevation="8dp"
+            android:visibility="invisible"
+            app:indicatorColor="?attr/colorPrimary"
+            app:trackColor="@android:color/transparent"
+            app:trackCornerRadius="0dp"
+            app:trackThickness="2dp" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/fullscreenContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/black"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone" />
+</FrameLayout>

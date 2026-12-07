@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 보호 연결 (W16). 문구에 다른 목적을 쓰지 않는다: 암호화된 DNS와 연결 보호. -->
+    <string name="protect_title">Protected connection</string>
+    <string name="protect_desc">Encrypts DNS lookups (DNS over HTTPS) and protects how connections start. Works only inside this app.</string>
+    <string name="protect_scope_off">Off</string>
+    <string name="protect_scope_sites">Listed sites</string>
+    <string name="protect_scope_all">All sites</string>
+    <string name="protect_this_site">Use for %1$s</string>
+    <string name="protect_list">Site list (%1$d)</string>
+    <string name="protect_list_hint">One per line. example.com includes its subdomains; *.example.com means subdomains only.</string>
+    <string name="protect_list_paste">Paste</string>
+    <string name="protect_list_export">Export</string>
+    <string name="protect_list_invalid">%1$d lines were not valid addresses and were skipped.</string>
+    <string name="protect_method">Method</string>
+    <string name="protect_dns">Secure DNS server</string>
+    <string name="protect_dns_custom">Custom (https://…)</string>
+    <string name="protect_dns_custom_hint">https://dns.example/dns-query</string>
+    <string name="protect_upstream_hint">socks5://host:port or http://host:port</string>
+    <string name="protect_upstream_invalid">Enter socks5://host:port or http://host:port</string>
+    <string name="protect_mode_auto">Automatic (direct first, protected retry)</string>
+    <string name="protect_mode_dns_only">Encrypted DNS only</string>
+    <string name="protect_mode_split">Split first packet</string>
+    <string name="protect_mode_tlsfrag">Split TLS record</string>
+    <string name="protect_mode_split_tlsfrag">Split packet + TLS record</string>
+    <string name="protect_mode_upstream">My proxy server</string>
+    <string name="protect_status_off">Off</string>
+    <string name="protect_status_on">On · %1$s</string>
+    <string name="protect_status_unsupported">This WebView version does not support it.</string>
+    <string name="protect_status_no_sites">Add sites to the list to use it.</string>
+    <string name="protect_test">Connection test</string>
+    <string name="protect_test_running">Testing %1$s…</string>
+    <string name="protect_test_result">Normal: %1$s (%2$d ms)\nProtected: %3$s (%4$d ms)</string>
+    <string name="protect_test_ok">OK</string>
+    <string name="protect_test_fail">failed — %1$s</string>
+    <string name="protect_test_url_hint">https://example.com</string>
+    <string name="address_bar_config">Address bar buttons</string>
+    <string name="address_bar_config_desc">Add, remove and reorder the buttons around the address field.</string>
+    <string name="address_bar_url">Address field</string>
+    <string name="address_bar_shield">Ad block shield</string>
+    <string name="address_bar_bookmark">Bookmark this page</string>
+    <string name="address_bar_full">Up to %1$d items.</string>
+    <string name="address_bar_current">In the bar (drag to reorder, tap to remove)</string>
+    <string name="address_bar_available">Available (tap to add)</string>
+</resources>

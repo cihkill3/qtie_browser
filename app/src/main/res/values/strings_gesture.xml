@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gesture_haptics">Vibration</string>
+    <string name="gesture_haptics_hint">A short vibration when the pie menu opens, when a drawn gesture starts, and when a command runs. Follows the system touch vibration setting.</string>
+    <string name="gesture_title">Swipe, pie control and gestures</string>
+    <string name="gesture_swipe_tabs">Swipe address bar or bottom bar to switch tabs</string>
+    <string name="gesture_pie">Pie control (drag in from a screen edge)</string>
+    <string name="gesture_pie_slots">Pie slots (up to 8)</string>
+    <string name="gesture_draw">Draw gestures from a screen edge</string>
+    <string name="gesture_show_trail">Show gesture trail</string>
+    <string name="gesture_list">Gestures</string>
+    <string name="gesture_add">Add</string>
+    <string name="gesture_reset">Restore defaults</string>
+    <string name="gesture_unknown">Unknown gesture</string>
+    <string name="gesture_pick_command">Choose command</string>
+    <string name="gesture_enter_pattern">Pattern (U, D, L, R; up to 3)</string>
+    <string name="gesture_invalid">Use 1 to 3 of U, D, L, R</string>
+    <string name="gesture_max_slots">Up to 8 slots</string>
+    <string name="gesture_keep_one">At least one slot is required</string>
+    <string name="gesture_move_up">Move up</string>
+    <string name="gesture_move_down">Move down</string>
+    <string name="gesture_delete">Delete</string>
+    <string name="gesture_ok">OK</string>
+    <string name="gesture_cancel">Cancel</string>
+    <string name="gesture_start_title">How to start drawing</string>
+    <string name="gesture_start_tapdrag">Tap, then swipe right away</string>
+    <string name="gesture_start_edge">Swipe from the screen edge</string>
+    <string name="gesture_start_hint">Tap once, then touch the same spot again and draw. Double-tap without moving still works on the page. Zoom with two fingers. You can also put the Draw gesture button on the bottom bar.</string>
+    <string name="gesture_sens_title">Tap-then-swipe sensitivity</string>
+    <string name="gesture_sens_0">Low (quick second tap, close by)</string>
+    <string name="gesture_sens_1">Normal</string>
+    <string name="gesture_sens_2">High (slower second tap, wider area)</string>
+    <string name="gesture_draw_armed">Draw a gesture</string>
+    <string name="bar_cmd_gesture_draw">Draw gesture</string>
+</resources>

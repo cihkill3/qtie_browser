@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 태블릿 탭 띠의 선택 탭: 각진 모양, 하단 2dp 강조 표시줄 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/orbit_tab_active"/>
+        </shape>
+    </item>
+    <item android:gravity="bottom" android:height="@dimen/tab_indicator_height">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorPrimary"/>
+        </shape>
+    </item>
+</layer-list>

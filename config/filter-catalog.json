@@ -1,0 +1,293 @@
+{
+  "version": 1,
+  "lists": [
+    {
+      "id": "ubo-filters",
+      "name": "uBlock Origin — 기본",
+      "url": "https://ublockorigin.github.io/uAssets/filters/filters.txt",
+      "source": "uBlock Origin / uAssets",
+      "license": "GPL-3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "ubo-badware",
+      "name": "uBlock Origin — 악성 사이트",
+      "url": "https://ublockorigin.github.io/uAssets/filters/badware.txt",
+      "source": "uBlock Origin / uAssets",
+      "license": "GPL-3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": true
+    },
+    {
+      "id": "ubo-privacy",
+      "name": "uBlock Origin — 개인정보",
+      "url": "https://ublockorigin.github.io/uAssets/filters/privacy.txt",
+      "source": "uBlock Origin / uAssets",
+      "license": "GPL-3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "ubo-quick-fixes",
+      "name": "uBlock Origin — 빠른 수정",
+      "url": "https://ublockorigin.github.io/uAssets/filters/quick-fixes.txt",
+      "source": "uBlock Origin / uAssets",
+      "license": "GPL-3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "ubo-unbreak",
+      "name": "uBlock Origin — 오류 수정",
+      "url": "https://ublockorigin.github.io/uAssets/filters/unbreak.txt",
+      "source": "uBlock Origin / uAssets",
+      "license": "GPL-3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": true
+    },
+    {
+      "id": "ubo-annoyances",
+      "name": "uBlock Origin — 성가신 요소",
+      "url": "https://ublockorigin.github.io/uAssets/filters/annoyances.txt",
+      "source": "uBlock Origin / uAssets",
+      "license": "GPL-3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "easylist",
+      "name": "EasyList — 기본",
+      "url": "https://easylist.to/easylist/easylist.txt",
+      "source": "EasyList",
+      "license": "GPL-3.0 / CC BY-SA 3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": true
+    },
+    {
+      "id": "easyprivacy",
+      "name": "EasyList — 개인정보 (EasyPrivacy)",
+      "url": "https://easylist.to/easylist/easyprivacy.txt",
+      "source": "EasyList",
+      "license": "GPL-3.0 / CC BY-SA 3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": true
+    },
+    {
+      "id": "easylist-cookie",
+      "name": "EasyList — 쿠키 알림",
+      "url": "https://secure.fanboy.co.nz/fanboy-cookiemonster.txt",
+      "source": "Fanboy",
+      "license": "GPL-3.0 / CC BY-SA 3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "easylist-china",
+      "name": "EasyList — 중국어",
+      "url": "https://easylist-downloads.adblockplus.org/easylistchina.txt",
+      "source": "EasyList",
+      "license": "GPL-3.0 / CC BY-SA 3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "easylist-poland",
+      "name": "EasyList — 폴란드어",
+      "url": "https://easylist-downloads.adblockplus.org/easylistpolish.txt",
+      "source": "EasyList",
+      "license": "GPL-3.0 / CC BY-SA 3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "easylist-italy",
+      "name": "EasyList — 이탈리아어",
+      "url": "https://easylist-downloads.adblockplus.org/easylistitaly.txt",
+      "source": "EasyList",
+      "license": "GPL-3.0 / CC BY-SA 3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "adguard-base",
+      "name": "AdGuard — 기본",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/2.txt",
+      "source": "AdGuard",
+      "license": "GPL-3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "adguard-mobile",
+      "name": "AdGuard — 모바일 광고",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/11.txt",
+      "source": "AdGuard",
+      "license": "GPL-3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": true
+    },
+    {
+      "id": "adguard-tracking",
+      "name": "AdGuard — 추적 방지",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/3.txt",
+      "source": "AdGuard",
+      "license": "GPL-3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "adguard-social",
+      "name": "AdGuard — 소셜 미디어",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/4.txt",
+      "source": "AdGuard",
+      "license": "GPL-3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "adguard-annoyances",
+      "name": "AdGuard — 성가신 요소",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/14.txt",
+      "source": "AdGuard",
+      "license": "GPL-3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "adguard-dutch",
+      "name": "AdGuard — 네덜란드어",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/8.txt",
+      "source": "AdGuard",
+      "license": "GPL-3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "adguard-german",
+      "name": "AdGuard — 독일어",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/6.txt",
+      "source": "AdGuard",
+      "license": "GPL-3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "adguard-russian",
+      "name": "AdGuard — 러시아어",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/1.txt",
+      "source": "AdGuard",
+      "license": "GPL-3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": true
+    },
+    {
+      "id": "adguard-spanish-portuguese",
+      "name": "AdGuard — 스페인어·포르투갈어",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/9.txt",
+      "source": "AdGuard",
+      "license": "GPL-3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "adguard-japanese",
+      "name": "AdGuard — 일본어",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/7.txt",
+      "source": "AdGuard",
+      "license": "GPL-3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "adguard-turkish",
+      "name": "AdGuard — 터키어",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/13.txt",
+      "source": "AdGuard",
+      "license": "GPL-3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": true
+    },
+    {
+      "id": "adguard-french",
+      "name": "AdGuard — 프랑스어",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/16.txt",
+      "source": "AdGuard",
+      "license": "GPL-3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "fanboy-social",
+      "name": "Fanboy — 소셜 미디어",
+      "url": "https://easylist.to/easylist/fanboy-social.txt",
+      "source": "EasyList",
+      "license": "GPL-3.0 / CC BY-SA 3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "fanboy-annoyance",
+      "name": "Fanboy — 성가신 요소",
+      "url": "https://secure.fanboy.co.nz/fanboy-annoyance.txt",
+      "source": "Fanboy",
+      "license": "GPL-3.0 / CC BY-SA 3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "list-kr",
+      "name": "List-KR — 한국 사이트",
+      "url": "https://cdn.jsdelivr.net/gh/List-KR/List-KR@latest/filter-uBlockOrigin.txt",
+      "source": "List-KR community",
+      "license": "GPL-3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": true
+    },
+    {
+      "id": "koreanlist",
+      "name": "YousList — 한국 사이트",
+      "url": "https://raw.githubusercontent.com/yous/YousList/master/youslist.txt",
+      "source": "YousList",
+      "license": "See source repository",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "peter-lowe",
+      "name": "Peter Lowe — 광고·추적 서버",
+      "url": "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=adblockplus&mimetype=plaintext",
+      "source": "Peter Lowe (pgl.yoyo.org)",
+      "license": "Free to use, see source",
+      "trust": "APP_APPROVED",
+      "defaultOn": true
+    },
+    {
+      "id": "ruadlist",
+      "name": "RU AdList — 러시아어",
+      "url": "https://easylist-downloads.adblockplus.org/advblock.txt",
+      "source": "RU AdList",
+      "license": "CC BY-SA 3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": true
+    },
+    {
+      "id": "abpindo",
+      "name": "ABPindo — 인도네시아어",
+      "url": "https://raw.githubusercontent.com/ABPindo/indonesianadblockrules/master/subscriptions/abpindo.txt",
+      "source": "ABPindo",
+      "license": "See source repository",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    },
+    {
+      "id": "qtie-mobile-extra",
+      "name": "QTie — 모바일 사이트 보강",
+      "url": "https://raw.githubusercontent.com/cihkill3/qtie-filters/main/mobile-extra.txt",
+      "source": "QTie (cihkill3/qtie-filters)",
+      "license": "GPL-3.0",
+      "trust": "APP_APPROVED",
+      "defaultOn": false
+    }
+  ]
+}

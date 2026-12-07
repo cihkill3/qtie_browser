@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_seek_label">%1$s\n%2$s / %3$s</string>
+    <string name="video_seek_cancel">취소</string>
+    <string name="video_seek_title">영상 스와이프로 탐색</string>
+    <string name="video_seek_sum">전체화면 영상 위를 좌우로 끌어 뒤로·앞으로 이동</string>
+    <string name="video_seek_sens">영상 스와이프 속도</string>
+    <string name="video_seek_sens_0">느리게 (빠르게 끌 때 절반만 이동)</string>
+    <string name="video_seek_sens_1">보통</string>
+    <string name="video_seek_sens_2">빠르게 (빠르게 끌 때 2배 이동)</string>
+    <string name="video_seek_exclude">영상 제스처 끌 사이트</string>
+    <string name="video_seek_exclude_hint">한 줄에 하나, 예: example.com</string>
+    <string name="sound_after_touch_title">누른 사이트는 소리 켠 채 재생</string>
+    <string name="sound_after_touch_sum">탭에서 한 번 누른 사이트는 새로고침하거나 같은 사이트 안에서 옮겨 가도 소리가 켜진 채 재생을 시작할 수 있습니다. 다른 사이트로 가면 다시 눌러야 합니다.</string>
+    <string name="video_rate_title">두 손가락으로 속도 조절</string>
+    <string name="video_rate_sum">전체화면 영상에서 두 손가락으로 위로 밀면 빠르게, 아래로 밀면 느리게. 두 손가락으로 톡 치면 1배.</string>
+</resources>

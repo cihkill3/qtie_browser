@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spa_reload_title">Reload in-page navigation</string>
+    <string name="spa_reload_sum">Open each page of this site as a new document instead of switching in place. Try it when a site gets slow after browsing for a while.</string>
+</resources>

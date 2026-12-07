@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 조작부와 콘텐츠 사이 1dp 구분선 (명세 4.1: 그림자 대신) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:gravity="bottom" android:height="1dp">
+        <shape android:shape="rectangle"><solid android:color="?attr/colorOutlineVariant"/></shape>
+    </item>
+</layer-list>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pie_right">Pie start zone: right edge</string>
+    <string name="pie_left">Pie start zone: left edge</string>
+    <string name="pie_zone">Zone height range</string>
+    <string name="pie_zone_label">Zone: %1$d%% to %2$d%% of screen height</string>
+    <string name="pie_edge">Edge width</string>
+    <string name="pie_edge_label">Edge width: %1$d dp</string>
+    <string name="pie_zone_visible">Show the zone as a faint strip</string>
+    <string name="pie_hint">Drag inward from the screen edge inside the zone to open the pie. If it clashes with another gesture app, adjust the zone or the width.</string>
+</resources>

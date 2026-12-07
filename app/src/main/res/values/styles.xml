@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="NavButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:padding">13dp</item>
+        <item name="android:scaleType">fitCenter</item>
+    </style>
+
+    <!-- 웹 다크 모드 (W4): WebView만 다크 테마로 보게 한다. Android 13+ WebView의 algorithmic darkening은
+         WebView 문맥의 isLightTheme가 false일 때만 동작한다. -->
+    <style name="ThemeOverlay.Orbit.WebDark" parent="">
+        <item name="android:isLightTheme">false</item>
+        <item name="isLightTheme">false</item>
+    </style>
+
+    <!-- 명세 4.4: 버튼 모서리 10dp, 대화상자 16dp (Material 3 기본은 알약 모양·28dp) -->
+    <style name="ShapeAppearanceOverlay.Orbit.Button" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_input</item>
+    </style>
+
+    <style name="Widget.Orbit.Button" parent="Widget.Material3.Button">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Orbit.Button</item>
+    </style>
+
+    <style name="Widget.Orbit.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Orbit.Button</item>
+    </style>
+
+    <style name="Widget.Orbit.Button.Tonal" parent="Widget.Material3.Button.TonalButton.Icon">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Orbit.Button</item>
+    </style>
+
+    <style name="ThemeOverlay.Orbit.AlertDialog" parent="ThemeOverlay.Material3.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_dialog</item>
+        <item name="dialogCornerRadius">@dimen/radius_sheet</item>
+    </style>
+
+    <!-- 구역 머리글 (설정·목록·로컬 페이지) -->
+    <style name="TextAppearance.Orbit.SectionHeader" parent="">
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+</resources>

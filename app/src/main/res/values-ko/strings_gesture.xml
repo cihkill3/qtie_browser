@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gesture_haptics">진동</string>
+    <string name="gesture_haptics_hint">파이 메뉴가 나타날 때, 그리기 제스처가 시작될 때, 명령을 실행할 때 짧게 울립니다. 시스템의 터치 진동 설정을 따릅니다.</string>
+    <string name="gesture_title">스와이프, 파이 컨트롤, 제스처</string>
+    <string name="gesture_swipe_tabs">주소창·하단바를 밀어 탭 전환</string>
+    <string name="gesture_pie">파이 컨트롤 (화면 가장자리에서 안쪽으로 끌기)</string>
+    <string name="gesture_pie_slots">파이 칸 (최대 8개)</string>
+    <string name="gesture_draw">화면 가장자리에서 그리는 제스처</string>
+    <string name="gesture_show_trail">제스처 궤적 표시</string>
+    <string name="gesture_list">제스처</string>
+    <string name="gesture_add">추가</string>
+    <string name="gesture_reset">기본값 복원</string>
+    <string name="gesture_unknown">알 수 없는 제스처</string>
+    <string name="gesture_pick_command">명령 선택</string>
+    <string name="gesture_enter_pattern">패턴 (U, D, L, R 최대 3글자)</string>
+    <string name="gesture_invalid">U, D, L, R 중 1~3글자로 입력하세요</string>
+    <string name="gesture_max_slots">칸은 최대 8개입니다</string>
+    <string name="gesture_keep_one">칸이 최소 1개 필요합니다</string>
+    <string name="gesture_move_up">위로</string>
+    <string name="gesture_move_down">아래로</string>
+    <string name="gesture_delete">삭제</string>
+    <string name="gesture_ok">확인</string>
+    <string name="gesture_cancel">취소</string>
+    <string name="gesture_start_title">그리기 시작 방법</string>
+    <string name="gesture_start_tapdrag">탭하고 바로 스와이프</string>
+    <string name="gesture_start_edge">화면 가장자리에서 밀기</string>
+    <string name="gesture_start_hint">한 번 탭하고 곧바로 같은 자리를 다시 눌러 그립니다. 움직이지 않는 더블탭은 페이지가 그대로 받습니다. 확대는 두 손가락으로 합니다. 하단바에 \'제스처 그리기\' 버튼을 넣어 써도 됩니다.</string>
+    <string name="gesture_sens_title">탭하고 바로 스와이프 감도</string>
+    <string name="gesture_sens_0">둔하게(빠르게, 가까이 다시 눌러야 함)</string>
+    <string name="gesture_sens_1">보통</string>
+    <string name="gesture_sens_2">민감하게(조금 늦게, 넓게 다시 눌러도 됨)</string>
+    <string name="gesture_draw_armed">제스처를 그리세요</string>
+    <string name="bar_cmd_gesture_draw">제스처 그리기</string>
+</resources>

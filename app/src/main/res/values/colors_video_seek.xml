@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 영상 스와이프 탐색 표시(명세 5.14): 영상 위에 뜨므로 라이트·다크 공통 -->
+    <color name="video_seek_scrim">#B3000000</color>
+    <color name="video_seek_text">#FFFFFFFF</color>
+</resources>

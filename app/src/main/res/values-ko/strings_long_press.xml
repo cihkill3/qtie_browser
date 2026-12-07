@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lp_new_tab">새 탭에서 열기</string>
+    <string name="lp_background_tab">백그라운드에서 열기</string>
+    <string name="lp_incognito_tab">시크릿 탭에서 열기</string>
+    <string name="lp_open_external">다른 앱으로 열기</string>
+    <string name="lp_copy_link">링크 주소 복사</string>
+    <string name="lp_copy_link_text">링크 텍스트 복사</string>
+    <string name="lp_share_link">링크 공유</string>
+    <string name="lp_open_image">이미지 열기</string>
+    <string name="lp_save_image">이미지 저장</string>
+    <string name="lp_search_image">이미지 검색</string>
+    <string name="lp_copy_image_url">이미지 주소 복사</string>
+    <string name="lp_share_image">이미지 공유</string>
+    <string name="lp_block">광고 차단에 추가</string>
+    <string name="lp_copied">복사했습니다</string>
+    <string name="lp_image">이미지</string>
+    <string name="lp_rule_title">광고 차단에 추가</string>
+    <string name="lp_rule_address">이 주소만 차단</string>
+    <string name="lp_rule_domain">이 도메인 전체 차단</string>
+    <string name="lp_rule_element">이 요소 숨기기</string>
+    <string name="lp_rule_hint">규칙</string>
+    <string name="lp_rule_add">추가</string>
+    <string name="lp_rule_added">규칙을 추가했습니다. 페이지를 새로 불러오면 적용됩니다.</string>
+</resources>

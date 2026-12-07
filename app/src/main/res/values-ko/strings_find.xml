@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="findbar_hint">페이지에서 찾기</string>
+    <string name="findbar_prev">이전 결과</string>
+    <string name="findbar_next">다음 결과</string>
+    <string name="findbar_close">찾기 닫기</string>
+</resources>

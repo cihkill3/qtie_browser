@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spa_reload_title">페이지 안 이동 새로 불러오기</string>
+    <string name="spa_reload_sum">이 사이트에서 다른 화면으로 갈 때 제자리에서 바꾸지 않고 새로 불러옵니다. 오래 둘러보면 느려지는 사이트에 써 보세요.</string>
+</resources>

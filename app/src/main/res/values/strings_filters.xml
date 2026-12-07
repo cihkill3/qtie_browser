@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filters_title">Filters</string>
+    <string name="filters_status_label">Status: %1$s</string>
+    <string name="filters_status_not_ready">Not ready</string>
+    <string name="filters_status_updating">Updating</string>
+    <string name="filters_status_ready">Ready</string>
+    <string name="filters_status_stale">Out of date</string>
+    <string name="filters_status_error">Error</string>
+    <string name="filters_last_success">Last successful update: %1$s</string>
+    <string name="filters_never">Never</string>
+    <string name="filters_ago_now">just now</string>
+    <string name="filters_ago_min">%1$d min ago</string>
+    <string name="filters_ago_hour">%1$d h ago</string>
+    <string name="filters_ago_day">%1$d d ago</string>
+    <string name="filters_update_now">Update now</string>
+    <string name="filters_interval">Update interval: %1$d hours</string>
+    <string name="filters_lists_header">Filter lists</string>
+    <string name="filters_item_meta">%1$s · %2$s · %3$s rules</string>
+    <string name="filters_item_meta_nolicense">%1$s · %2$s rules</string>
+    <string name="filters_custom_header">Your filter lists</string>
+    <string name="filters_custom_hint">Filter list URL (https)</string>
+    <string name="filters_custom_note">Only filter list (text rules) addresses can be added.</string>
+    <string name="filters_custom_add">Add</string>
+    <string name="filters_custom_remove">Remove</string>
+    <string name="filters_custom_rules_count">%1$s rules</string>
+    <string name="filters_err_invalid">Enter a valid address.</string>
+    <string name="filters_err_https">Only https addresses are allowed.</string>
+    <string name="filters_err_exec">Script or program files are not allowed. Use a text rule list.</string>
+    <string name="filters_rules_header">Your rules</string>
+    <string name="filters_rules_edit">Edit your rules</string>
+    <string name="filters_rules_dialog_title">Your rules</string>
+    <string name="filters_rules_hint">One rule per line</string>
+    <string name="filters_save">Save</string>
+    <string name="filters_cancel">Cancel</string>
+    <string name="filters_scriptlet_unsupported">Video ad blocking is unavailable on this WebView.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="findbar_hint">Find in page</string>
+    <string name="findbar_prev">Previous match</string>
+    <string name="findbar_next">Next match</string>
+    <string name="findbar_close">Close find bar</string>
+</resources>

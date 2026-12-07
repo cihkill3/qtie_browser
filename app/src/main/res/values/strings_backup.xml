@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_category_settings">Settings</string>
+    <string name="backup_category_local_items">Home page items</string>
+    <string name="backup_category_bookmarks">Bookmarks</string>
+    <string name="backup_category_site_policies">Site policies</string>
+    <string name="backup_category_subscriptions">Filter subscriptions</string>
+    <string name="backup_error_too_large">The file is larger than 10 MiB.</string>
+    <string name="backup_error_too_deep">The file is nested too deeply.</string>
+    <string name="backup_error_corrupt">The file is damaged and cannot be read.</string>
+    <string name="backup_error_wrong_format">This is not a backup file.</string>
+    <string name="backup_error_future_schema">This backup was made by a newer version and cannot be applied.</string>
+    <string name="backup_error_io">The file could not be read or written.</string>
+    <string name="backup_unsupported_title">Not supported</string>
+</resources>

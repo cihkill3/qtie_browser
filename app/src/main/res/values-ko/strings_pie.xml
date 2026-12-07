@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pie_right">파이 시작 구간: 오른쪽 가장자리</string>
+    <string name="pie_left">파이 시작 구간: 왼쪽 가장자리</string>
+    <string name="pie_zone">구간 높이 범위</string>
+    <string name="pie_zone_label">구간: 화면 높이의 %1$d%% ~ %2$d%%</string>
+    <string name="pie_edge">가장자리 폭</string>
+    <string name="pie_edge_label">가장자리 폭: %1$d dp</string>
+    <string name="pie_zone_visible">구간을 흐린 띠로 표시</string>
+    <string name="pie_hint">구간 안에서 화면 가장자리부터 안쪽으로 끌면 파이가 열립니다. 다른 제스처 앱과 겹치면 구간이나 폭을 조정하세요.</string>
+</resources>

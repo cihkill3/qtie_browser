@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_group">접근성</string>
+    <string name="a11y_text_zoom">글자 크기</string>
+    <string name="a11y_min_font">최소 글꼴 크기</string>
+    <string name="a11y_force_zoom">모든 사이트에서 확대/축소 허용</string>
+    <string name="a11y_force_zoom_sum">확대를 막는 페이지도 두 손가락으로 확대합니다</string>
+    <string name="gesture_group">제스처</string>
+    <string name="gesture_pull_refresh">당겨서 새로고침</string>
+    <string name="settings_gesture_swipe_tabs">밀어서 탭 전환</string>
+    <string name="gesture_swipe_tabs_sum">주소창이나 하단바를 가로로 밉니다</string>
+    <string name="settings_gesture_pie">파이 컨트롤</string>
+    <string name="settings_gesture_draw">그리기 제스처</string>
+    <string name="gesture_visible">제스처 선 보이기</string>
+    <string name="gesture_commands">파이·제스처 명령 설정</string>
+    <string name="gesture_commands_sum">동작마다 실행할 명령을 고릅니다</string>
+    <string name="gesture_unavailable">아직 사용할 수 없는 화면입니다</string>
+    <string name="seektune_title">영상 탐색 튜닝</string>
+    <string name="seektune_gmin">g_min (초/px, 정밀 구간)</string>
+    <string name="seektune_v1">v1 (px/s, 가속 시작)</string>
+    <string name="seektune_v2">v2 (px/s, 최대 가속)</string>
+    <string name="seektune_gcap">g_max 상한 (초/px)</string>
+    <string name="seektune_reset">기본값으로</string>
+</resources>

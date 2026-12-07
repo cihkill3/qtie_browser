@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material 3 Palette Light -->
+    <color name="m3_primary_light">#2563EB</color>
+    <color name="m3_on_primary_light">#FFFFFF</color>
+    <color name="m3_primary_container_light">#DBEAFE</color>
+    <color name="m3_on_primary_container_light">#1E3A8A</color>
+    <color name="m3_surface_light">#F8FAFC</color>
+    <color name="m3_surface_container_light">#F1F5F9</color>
+    <color name="m3_surface_container_high_light">#E2E8F0</color>
+    <color name="m3_on_surface_light">#0F172A</color>
+    <color name="m3_on_surface_variant_light">#64748B</color>
+    <color name="m3_surface_container_lowest_light">#FFFFFF</color>
+    <color name="m3_surface_container_low_light">#F8FAFC</color>
+    <color name="m3_surface_container_highest_light">#CBD5E1</color>
+    <color name="m3_surface_variant_light">#E2E8F0</color>
+    <color name="m3_surface_dim_light">#E2E8F0</color>
+    <color name="m3_surface_bright_light">#FFFFFF</color>
+    <!-- 중립 보조 역할·윤곽선 (W7): 정의하지 않으면 Material 3 기본 보라색이 섞여 나온다 -->
+    <color name="m3_secondary_light">#475569</color>
+    <color name="m3_on_secondary_light">#FFFFFF</color>
+    <color name="m3_secondary_container_light">#E2E8F0</color>
+    <color name="m3_on_secondary_container_light">#0F172A</color>
+    <color name="m3_outline_light">#94A3B8</color>
+    <color name="m3_outline_variant_light">#CBD5E1</color>
+
+    <!-- Material 3 Palette Dark — tam siyah zemin, nötr gri katmanlar.
+         Eskiden slate/lacivert tonlarıydı (#0F172A, #1E293B…); zemin artık
+         saf siyah (AMOLED'de piksel kapalı), katmanlar yükseldikçe açılan
+         renksiz griler. Yalnızca vurgu rengi (primary) mavi kalır. -->
+    <color name="m3_primary_dark">#60A5FA</color>
+    <color name="m3_on_primary_dark">#000000</color>
+    <color name="m3_primary_container_dark">#262626</color>
+    <color name="m3_on_primary_container_dark">#F2F2F2</color>
+    <color name="m3_surface_dark">#000000</color>
+    <color name="m3_surface_container_dark">#1A1A1A</color>
+    <color name="m3_surface_container_high_dark">#262626</color>
+    <color name="m3_on_surface_dark">#F2F2F2</color>
+    <color name="m3_on_surface_variant_dark">#A3A3A3</color>
+    <color name="m3_surface_container_lowest_dark">#000000</color>
+    <color name="m3_surface_container_low_dark">#0F0F0F</color>
+    <color name="m3_surface_container_highest_dark">#333333</color>
+    <color name="m3_surface_variant_dark">#1F1F1F</color>
+    <color name="m3_surface_dim_dark">#0A0A0A</color>
+    <color name="m3_surface_bright_dark">#2E2E2E</color>
+    <color name="m3_secondary_dark">#A3A3A3</color>
+    <color name="m3_on_secondary_dark">#000000</color>
+    <color name="m3_secondary_container_dark">#262626</color>
+    <color name="m3_on_secondary_container_dark">#F2F2F2</color>
+    <color name="m3_outline_dark">#737373</color>
+    <color name="m3_outline_variant_dark">#333333</color>
+
+    <!-- Etkin palet. Temalar yalnızca bu adları kullanır; gece sürümü
+         `values-night/colors.xml` içinde. Palet tek yerde durduğu için ana
+         tema ile alt sayfa (BottomSheet) teması birbirinden ayrışamaz. -->
+    <color name="orbit_primary">@color/m3_primary_light</color>
+    <color name="orbit_on_primary">@color/m3_on_primary_light</color>
+    <color name="orbit_primary_container">@color/m3_primary_container_light</color>
+    <color name="orbit_on_primary_container">@color/m3_on_primary_container_light</color>
+    <color name="orbit_surface">@color/m3_surface_light</color>
+    <color name="orbit_surface_container">@color/m3_surface_container_light</color>
+    <color name="orbit_surface_container_high">@color/m3_surface_container_high_light</color>
+    <color name="orbit_surface_container_lowest">@color/m3_surface_container_lowest_light</color>
+    <color name="orbit_surface_container_low">@color/m3_surface_container_low_light</color>
+    <color name="orbit_surface_container_highest">@color/m3_surface_container_highest_light</color>
+    <color name="orbit_surface_variant">@color/m3_surface_variant_light</color>
+    <color name="orbit_surface_dim">@color/m3_surface_dim_light</color>
+    <color name="orbit_surface_bright">@color/m3_surface_bright_light</color>
+    <color name="orbit_on_surface">@color/m3_on_surface_light</color>
+    <color name="orbit_on_surface_variant">@color/m3_on_surface_variant_light</color>
+    <color name="orbit_secondary">@color/m3_secondary_light</color>
+    <color name="orbit_on_secondary">@color/m3_on_secondary_light</color>
+    <color name="orbit_secondary_container">@color/m3_secondary_container_light</color>
+    <color name="orbit_on_secondary_container">@color/m3_on_secondary_container_light</color>
+    <color name="orbit_outline">@color/m3_outline_light</color>
+    <color name="orbit_outline_variant">@color/m3_outline_variant_light</color>
+    <!-- 탭 줄의 선택 탭 바탕: 줄(surface container)보다 한 단계 밝게 -->
+    <color name="orbit_tab_active">@color/m3_surface_container_lowest_light</color>
+    <!-- 상태 표시 색 (보호 켜짐/꺼짐) -->
+    <color name="status_ok">#16A34A</color>
+    <color name="status_warn">#EA580C</color>
+</resources>

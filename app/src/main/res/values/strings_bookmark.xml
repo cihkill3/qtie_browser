@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bookmark_root">Bookmarks</string>
+    <string name="bookmark_more">More options</string>
+    <string name="bookmark_new_folder">New folder</string>
+    <string name="bookmark_folder_name">Folder name</string>
+    <string name="bookmark_rename">Rename</string>
+    <string name="bookmark_move">Move to folder</string>
+    <string name="bookmark_delete">Delete</string>
+    <string name="bookmark_delete_confirm">Delete \"%1$s\"?</string>
+    <string name="bookmark_delete_folder_confirm">Delete folder \"%1$s\" and everything inside it?</string>
+    <string name="bookmark_no_targets">No other folder to move to</string>
+    <string name="bookmark_move_failed">Could not move</string>
+    <string name="bookmark_empty_folder">This folder is empty</string>
+    <string name="bookmark_moved_into">Moved to \"%1$s\"</string>
+</resources>

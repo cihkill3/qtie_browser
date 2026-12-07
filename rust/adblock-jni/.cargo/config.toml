@@ -1,0 +1,6 @@
+# Android 15+ 16KB 페이지 기기 대응: ELF LOAD 구간을 16KB로 정렬한다 (명세 10.6).
+[target.aarch64-linux-android]
+rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384"]
+
+[target.x86_64-linux-android]
+rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384"]
