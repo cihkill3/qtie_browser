@@ -5,8 +5,8 @@ Android System WebView 기반의 가벼운 Android 브라우저입니다. [Orbit
 > 이 문서는 지금 앱에 있는 기능만 적습니다. 원본 Orbit에서 뺀 기능(페이지 번역, 주소창 위치 선택, 저장소 권한, 터키어 UI 등)과 Android 5~9 지원은 들어 있지 않습니다.
 
 - 소스 코드: <https://github.com/cihkill3/qtie_browser>
-- 문의·오류 신고: <https://github.com/cihkill3/qtie-browser/issues> (공개 게시판이니 개인정보를 적지 마세요)
-- 개인정보 처리방침: <https://cihkill3.github.io/qtie-browser/privacy/> · [English](https://cihkill3.github.io/qtie-browser/privacy/en/)
+- 문의·오류 신고: <https://github.com/cihkill3/qtie_browser/issues> (공개 게시판이니 개인정보를 적지 마세요)
+- 개인정보 처리방침: <https://cihkill3.github.io/qtie_browser/privacy/> · [English](https://cihkill3.github.io/qtie_browser/privacy/en/)
 - 개발자: cihkill
 
 ## 지원 환경
