@@ -129,6 +129,7 @@ class DownloadStore private constructor(private val file: File) {
         put("at", r.startedAt); put("status", r.status.name); put("reason", r.reason ?: JSONObject.NULL)
         put("kind", r.kind.name); put("dm", r.dmId); put("uri", r.uri ?: JSONObject.NULL)
         put("ref", r.referer ?: JSONObject.NULL); put("ua", r.userAgent ?: JSONObject.NULL)
+        put("dest", r.dest ?: JSONObject.NULL)
     }
 
     private fun fromJson(o: JSONObject): DownloadRecord? = try {
@@ -138,7 +139,7 @@ class DownloadStore private constructor(private val file: File) {
             mime = s("mime"), total = o.optLong("total", -1), received = o.optLong("received", 0),
             startedAt = o.optLong("at"), status = DownloadRecord.Status.valueOf(o.getString("status")), reason = s("reason"),
             kind = DownloadRecord.Kind.valueOf(o.getString("kind")), dmId = o.optLong("dm", -1), uri = s("uri"),
-            referer = s("ref"), userAgent = s("ua"), incognito = false,
+            referer = s("ref"), userAgent = s("ua"), incognito = false, dest = s("dest"),
         )
     } catch (_: Throwable) { null }
 

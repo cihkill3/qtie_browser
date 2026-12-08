@@ -24,9 +24,9 @@
     <string name="print_job_title">%1$s — %2$s</string>
     <string name="print_failed">인쇄를 시작할 수 없습니다</string>
     <string name="find_in_page">페이지에서 찾기</string>
-    <string name="desktop_site">데스크톱 사이트</string>
-    <string name="desktop_on">데스크톱 사이트 켜짐</string>
-    <string name="desktop_off">데스크톱 사이트 꺼짐</string>
+    <string name="desktop_site">데스크톱 모드</string>
+    <string name="desktop_on">데스크톱 모드 켜짐 (모든 탭)</string>
+    <string name="desktop_off">데스크톱 모드 꺼짐</string>
     <string name="add_to_home">홈 화면에 추가</string>
     <string name="shortcut_added">홈 화면에 바로가기를 추가했습니다</string>
     <string name="shortcut_failed">바로가기를 추가할 수 없습니다</string>
@@ -230,7 +230,7 @@
     <string name="bar_cmd_fast_back">빠른 뒤로</string>
     <string name="bar_cmd_add_to_local">로컬 페이지에 추가</string>
     <string name="bar_cmd_add_bookmark">북마크 추가</string>
-    <string name="bar_cmd_desktop_site">데스크톱 사이트</string>
+    <string name="bar_cmd_desktop_site">데스크톱 모드</string>
     <string name="bar_cmd_site_settings">사이트 설정</string>
     <string name="bar_cmd_print">인쇄</string>
     <string name="bar_cmd_history">방문 기록</string>

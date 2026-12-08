@@ -130,11 +130,36 @@ object Downloads {
                     id = rid, name = name, url = url, host = hostOf(url), mime = mimeType?.takeIf { it.isNotBlank() },
                     total = -1, received = 0, startedAt = System.currentTimeMillis(), status = DownloadRecord.Status.RUNNING,
                     kind = DownloadRecord.Kind.SYSTEM, dmId = id, referer = referer, userAgent = userAgent, incognito = incognito,
+                    // 시스템 다운로드는 공용 폴더에만 받을 수 있다: 다 받은 뒤 고른 폴더로 옮긴다 (W31)
+                    dest = DownloadDir.tree(context)?.toString(),
                 )
             }
             Result.Started(rec)
         } catch (e: Exception) {
             Result.Failed(e.message ?: "error")
+        }
+    }
+
+    /**
+     * 시스템이 공용 Download에 받은 파일을 사용자가 고른 폴더로 옮긴다 (W31). [io] 스레드에서.
+     * 옮기지 못하면(권한이 사라짐, 공간 부족) null: 파일은 Download에 그대로 둔다.
+     */
+    private fun moveToTree(context: Context, dm: DownloadManager, dmId: Long, tree: Uri, name: String): Pair<Uri, String?>? {
+        val doc = try { DownloadDir.create(context, tree, name) } catch (t: Throwable) { Log.w(TAG, "고른 폴더에 파일을 만들지 못함: ${t.message}"); null }
+            ?: return null
+        return try {
+            dm.openDownloadedFile(dmId).use { pfd ->
+                java.io.FileInputStream(pfd.fileDescriptor).use { input ->
+                    (context.contentResolver.openOutputStream(doc) ?: throw IllegalStateException("open")).use { out -> input.copyTo(out, 64 * 1024) }
+                }
+            }
+            try { dm.remove(dmId) } catch (_: Throwable) { }
+            if (com.orbit.browser.BuildConfig.DEBUG) Log.i(TAG, "moved to tree: $name")
+            doc to DownloadDir.displayName(context, doc)
+        } catch (t: Throwable) {
+            Log.w(TAG, "고른 폴더로 옮기지 못함: ${t.message}")
+            try { DownloadDir.delete(context, doc) } catch (_: Throwable) { }
+            null
         }
     }
 
@@ -176,9 +201,12 @@ object Downloads {
                                 st.update(rec.id) { it.copy(status = DownloadRecord.Status.FAILED, reason = "not_file", dmId = -1) }
                             } else {
                                 val name = c.getString(iLocal)?.let { Uri.parse(it).lastPathSegment } ?: rec.name
+                                val moved = rec.dest?.let { moveToTree(context, dm, dmId, Uri.parse(it), name) }
                                 st.update(rec.id) {
-                                    it.copy(status = DownloadRecord.Status.DONE, name = name, mime = media ?: it.mime,
+                                    val done = it.copy(status = DownloadRecord.Status.DONE, name = name, mime = media ?: it.mime,
                                         total = if (total > 0) total else soFar, received = soFar)
+                                    if (moved == null) done
+                                    else done.copy(kind = DownloadRecord.Kind.PAGE, dmId = -1, uri = moved.first.toString(), name = moved.second ?: name)
                                 }
                             }
                         }
@@ -277,6 +305,8 @@ object Downloads {
         val recordId: Long,
         private val uri: Uri,
         private val out: OutputStream,
+        /** 사용자가 고른 폴더의 문서(W31). MediaStore 항목이 아니다. */
+        private val document: Boolean = false,
     ) {
         private var written = 0L
         private var lastNote = 0L
@@ -306,7 +336,7 @@ object Downloads {
             try {
                 out.close()
                 val cr = context.contentResolver
-                cr.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+                if (!document) cr.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
                 var name: String? = null
                 cr.query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)?.use { c ->
                     if (c.moveToFirst()) name = c.getString(0)
@@ -331,7 +361,7 @@ object Downloads {
         }
 
         private fun discard(reason: String) {
-            try { context.contentResolver.delete(uri, null, null) } catch (_: Throwable) { }
+            try { DownloadDir.delete(context, uri) } catch (_: Throwable) { }
             store(context).update(recordId) {
                 if (reason == "canceled") it.copy(status = DownloadRecord.Status.CANCELED, reason = null, uri = null)
                 else it.copy(status = DownloadRecord.Status.FAILED, reason = reason, uri = null)
@@ -357,16 +387,22 @@ object Downloads {
         }
         return try {
             val cr = app.contentResolver
-            val values = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, name)
-                if (!mime.isNullOrBlank()) put(MediaStore.MediaColumns.MIME_TYPE, mime.substringBefore(';').trim())
-                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
-                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            // 사용자가 고른 폴더 (W31). 만들지 못하면 공용 Download에 받는다
+            val doc = DownloadDir.tree(app)?.let { tree ->
+                try { DownloadDir.create(app, tree, name) } catch (t: Throwable) { Log.w(TAG, "고른 폴더에 파일을 만들지 못함: ${t.message}"); null }
             }
-            val uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: throw IllegalStateException("insert")
+            val uri = doc ?: run {
+                val values = ContentValues().apply {
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                    if (!mime.isNullOrBlank()) put(MediaStore.MediaColumns.MIME_TYPE, mime.substringBefore(';').trim())
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                    put(MediaStore.MediaColumns.IS_PENDING, 1)
+                }
+                cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: throw IllegalStateException("insert")
+            }
             val out = cr.openOutputStream(uri) ?: throw IllegalStateException("open")
             pageCancels[rec.id] = onCancel
-            PageSink(app, rec.id, uri, out).also { pageSinks[rec.id] = it }
+            PageSink(app, rec.id, uri, out, document = doc != null).also { pageSinks[rec.id] = it }
         } catch (t: Throwable) {
             Log.w(TAG, "파일을 만들지 못함: ${t.message}")
             store(app).update(rec.id) { it.copy(status = DownloadRecord.Status.FAILED, reason = "file") }
@@ -475,7 +511,7 @@ object Downloads {
             try {
                 when (r.kind) {
                     DownloadRecord.Kind.SYSTEM -> if (r.dmId >= 0) dm(context).remove(r.dmId)
-                    DownloadRecord.Kind.PAGE -> r.uri?.let { context.contentResolver.delete(Uri.parse(it), null, null) }
+                    DownloadRecord.Kind.PAGE -> r.uri?.let { DownloadDir.delete(context, Uri.parse(it)) }
                 }
             } catch (t: Throwable) {
                 Log.w(TAG, "파일을 지우지 못함: ${t.message}")

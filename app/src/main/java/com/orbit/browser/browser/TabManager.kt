@@ -113,11 +113,17 @@ class TabManager(
             return
         }
 
+        val fresh = tab.webView == null
         val web = wake(tab)
         container.addView(web, 0)
         web.onResume()
         web.resumeTimers()
         touch(tab)
+        // 뒤에 있는 동안 데스크톱 모드가 바뀐 탭 (W31). 방금 새로 만든 WebView는 이미 새 설정으로 불러온다.
+        if (tab.reloadOnShow) {
+            tab.reloadOnShow = false
+            if (!fresh && !tab.isHome) web.reload()
+        }
     }
 
     /** Henüz gerçek bir adres yüklenmemiş başlangıç sekmesi. */
@@ -221,6 +227,8 @@ class TabManager(
             onDownload(tab, url, ua, disposition, mime, size)
         }
         // Sekme uyandığında masaüstü tercihi korunmalı.
+        // 데스크톱 모드는 전체 설정이다 (W31): 새 탭·깨어난 탭도 같은 상태로.
+        tab.desktopMode = prefs.desktopGlobal
         if (tab.desktopMode) WebViewFactory.applyDesktopMode(web, true)
         web.onUserTap = { SoundGate.onTap(tab.sound, web, prefs) }
         com.orbit.browser.media.RateKeep.attach(web, tab.rates) { tab.pageUrl }
@@ -235,7 +243,7 @@ class TabManager(
         if (!restored && load) {
             val url = tab.pendingUrl ?: tab.pageUrl.takeIf { it.isNotEmpty() } ?: prefs.homePage
             // Başlangıç ekranı yerel bir görünüm; WebView boş belge tutar.
-            web.loadUrl(if (url == Prefs.HOME_URL) BLANK else url, extraHeaders())
+            web.loadUrl(HttpsFirstNav.begin(tab, web, prefs, if (url == Prefs.HOME_URL) BLANK else url), extraHeaders())
         }
         // Bekleyen adres burada temizlenmez: `loadUrl` eşzamansız çalışır,
         // `onPageStarted` yolda ve `pageUrl` hâlâ boş. Adres çubuğunu
@@ -406,7 +414,7 @@ class TabManager(
         if (tab.isHome) tab.pageUrl = ""
         val web = tab.webView
         if (web != null) {
-            web.loadUrl(target, extraHeaders())
+            web.loadUrl(HttpsFirstNav.begin(tab, web, prefs, target), extraHeaders())
         } else {
             tab.pendingUrl = url
             select(tab)

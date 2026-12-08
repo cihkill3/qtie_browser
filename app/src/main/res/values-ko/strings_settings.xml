@@ -21,4 +21,77 @@
     <string name="seektune_v2">v2 (px/s, 최대 가속)</string>
     <string name="seektune_gcap">g_max 상한 (초/px)</string>
     <string name="seektune_reset">기본값으로</string>
+    <!-- W31: 설정 첫 화면(분류) -->
+    <string name="set_cat_general">일반</string>
+    <string name="set_cat_general_sum">홈페이지, 검색 엔진, 기본 브라우저, 언어</string>
+    <string name="set_cat_screen">화면·바</string>
+    <string name="set_cat_screen_sum">테마, 탭 줄, 상단바·하단바, 버튼 구성</string>
+    <string name="set_cat_a11y">글자·접근성</string>
+    <string name="set_cat_a11y_sum">글자 크기, 최소 글꼴 크기, 확대</string>
+    <string name="set_cat_tabs">탭·홈</string>
+    <string name="set_cat_tabs_sum">탭 닫기·복원, 홈 화면 구성</string>
+    <string name="set_cat_gesture">제스처·영상</string>
+    <string name="set_cat_gesture_sum">당겨서 새로고침, 파이, 그리기 제스처, 영상 탐색</string>
+    <string name="set_cat_protect">광고 차단·보호</string>
+    <string name="set_cat_protect_sum">광고·추적기 차단, 필터 목록, 팝업, 보호 연결</string>
+    <string name="set_cat_privacy">개인정보·데이터</string>
+    <string name="set_cat_privacy_sum">HTTPS 우선, 쿠키, 방문 기록, 사이트 데이터, 다운로드, 백업</string>
+    <string name="set_sub_bars">상단바·하단바</string>
+    <string name="set_sub_sites">사이트별</string>
+    <string name="set_default_browser">기본 브라우저로 설정</string>
+    <string name="set_default_browser_yes">지금 기본 브라우저입니다</string>
+    <string name="set_default_browser_no">다른 앱의 링크를 이 앱으로 엽니다</string>
+    <string name="set_licenses">오픈소스 라이선스</string>
+    <string name="set_protect_list">목록의 사이트에 켬</string>
+    <string name="set_protect_all">모든 사이트에 켬</string>
+    <string name="shield_open_settings">광고 차단·보호 설정</string>
+    <!-- W31: 팝업 -->
+    <string name="popup_block">팝업 차단</string>
+    <string name="popup_block_sum">누르지 않았는데 열리는 새 창을 막습니다</string>
+    <string name="popup_allow_list">팝업 허용 사이트</string>
+    <string name="popup_allow_none">없음</string>
+    <string name="popup_allow_hint">한 줄에 하나씩, 예: example.com</string>
+    <string name="popup_allow_site">이 사이트 허용</string>
+    <string name="popup_allowed_site">%1$s의 팝업을 허용했어요</string>
+    <!-- W31: HTTPS 우선 -->
+    <string name="https_first">HTTPS 우선 모드</string>
+    <string name="https_first_sum">http 주소를 보안 연결(https)로 먼저 엽니다. 안 되면 경고를 보여 줍니다</string>
+    <string name="https_first_allow">HTTP로 여는 사이트</string>
+    <string name="hf_title">보안 연결로 열 수 없어요</string>
+    <string name="hf_body">%1$s 사이트가 HTTPS(보안 연결)로 열리지 않았습니다. HTTP로 계속하면 같은 네트워크의 다른 사람이 주고받는 내용을 보거나 바꿀 수 있습니다. 비밀번호나 카드 번호는 입력하지 마세요.</string>
+    <string name="hf_back">뒤로</string>
+    <string name="hf_continue">HTTP로 계속</string>
+    <!-- W31: 다운로드 -->
+    <string name="dl_set_dir">저장 위치</string>
+    <string name="dl_set_dir_default">Download (기본)</string>
+    <string name="dl_set_dir_pick">다른 폴더 선택…</string>
+    <string name="dl_set_dir_failed">이 폴더는 쓸 수 없어요</string>
+    <string name="dl_set_ask">받기 전에 물어보기</string>
+    <string name="dl_set_ask_sum">끄면 확인 창 없이 바로 받습니다</string>
+    <string name="set_sub_backup">백업</string>
+    <!-- W31: 사이트 권한·데이터 -->
+    <string name="set_sites">사이트 권한·데이터</string>
+    <string name="set_sites_sum">사이트별 저장 데이터, 권한 상태</string>
+    <string name="sites_perm">권한</string>
+    <string name="sites_perm_note">이 앱은 위치·카메라·마이크 권한을 요청하지 않습니다. 사이트가 요청해도 모두 거부합니다.</string>
+    <string name="sites_perm_location">위치</string>
+    <string name="sites_perm_camera">카메라</string>
+    <string name="sites_perm_mic">마이크</string>
+    <string name="sites_perm_notify">알림</string>
+    <string name="sites_perm_denied">모든 사이트에서 거부</string>
+    <string name="sites_perm_unsupported">지원하지 않음</string>
+    <string name="sites_perm_popup">팝업</string>
+    <string name="sites_popup_blocked">차단 (허용한 사이트 %1$d곳)</string>
+    <string name="sites_popup_allowed">모든 사이트에서 허용 (팝업 차단 꺼짐)</string>
+    <string name="sites_data">저장된 데이터</string>
+    <string name="sites_loading">불러오는 중…</string>
+    <string name="sites_none">저장된 데이터가 없습니다</string>
+    <string name="sites_total">사이트 %1$d곳 · %2$s</string>
+    <string name="sites_cookies">쿠키 %1$d개</string>
+    <string name="sites_storage">저장소 %1$s</string>
+    <string name="sites_delete">지우기</string>
+    <string name="sites_delete_q">%1$s의 쿠키와 저장소를 지울까요? 이 사이트에서 로그아웃될 수 있습니다.</string>
+    <string name="sites_delete_all">모든 사이트 데이터 지우기</string>
+    <string name="sites_delete_all_q">모든 사이트의 쿠키와 저장소를 지울까요? 방문 기록은 지우지 않습니다.</string>
+    <string name="sites_deleted">지웠습니다</string>
 </resources>

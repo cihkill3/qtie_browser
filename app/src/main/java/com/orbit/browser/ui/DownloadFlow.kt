@@ -152,30 +152,33 @@ class DownloadFlow(private val activity: ComponentActivity, private val host: Ho
             }
         }
 
+        val go = fun() {
+            when (kind) {
+                'H' -> { toast(activity.getString(R.string.dlfix_started)); held!!.accept() }
+                'D' -> { toast(activity.getString(R.string.dlfix_started)); Downloads.saveData(activity, url, name, host, incognito) }
+                'B', 'P' -> {
+                    toast(activity.getString(R.string.dlfix_started))
+                    val k = if (kind == 'B') PageDownloads.Kind.BLOB else PageDownloads.Kind.POST
+                    // POST 응답의 이름이 깨져 왔으면 페이지 안에서 다시 받을 때의 머리에서 읽는다 (W25-7)
+                    val pageName = if (kind == 'P' && DownloadPolicy.garbled(contentDisposition)) null else name
+                    pd!!.start(activity, k, url, pageName, mime, host, incognito) { ok, why, recorded ->
+                        if (ok || recorded || activity.isFinishing) return@start
+                        // 보낸 폼을 못 찾았으면 예전처럼 주소로 받는다. 그 밖의 실패는 목록에 남긴다.
+                        if (kind == 'P' && (why == "noform" || why == "unsupported" || why == "timeout")) system()
+                        else Downloads.noteFailed(activity, name, mime, host, incognito, why)
+                    }
+                }
+                else -> system()
+            }
+        }
+        // 받기 전에 물어보기를 껐으면 (W31) 확인 창 없이 바로 받는다
+        if (!com.orbit.browser.data.Prefs(activity).dlAsk) { go(); return }
         dialog = AlertDialog.Builder(activity)
             .setTitle(R.string.dlfix_confirm_title)
             .setMessage(activity.getString(R.string.dlfix_confirm_message, name, host, sizeText))
             // 쥐고 있는 응답은 받기를 누르지 않으면(취소·뒤로·화면 종료) 연결을 끊고 버린다
             .setOnDismissListener { held?.cancel() }
-            .setPositiveButton(R.string.dlfix_confirm_action) { _, _ ->
-                when (kind) {
-                    'H' -> { toast(activity.getString(R.string.dlfix_started)); held!!.accept() }
-                    'D' -> { toast(activity.getString(R.string.dlfix_started)); Downloads.saveData(activity, url, name, host, incognito) }
-                    'B', 'P' -> {
-                        toast(activity.getString(R.string.dlfix_started))
-                        val k = if (kind == 'B') PageDownloads.Kind.BLOB else PageDownloads.Kind.POST
-                        // POST 응답의 이름이 깨져 왔으면 페이지 안에서 다시 받을 때의 머리에서 읽는다 (W25-7)
-                        val pageName = if (kind == 'P' && DownloadPolicy.garbled(contentDisposition)) null else name
-                        pd!!.start(activity, k, url, pageName, mime, host, incognito) { ok, why, recorded ->
-                            if (ok || recorded || activity.isFinishing) return@start
-                            // 보낸 폼을 못 찾았으면 예전처럼 주소로 받는다. 그 밖의 실패는 목록에 남긴다.
-                            if (kind == 'P' && (why == "noform" || why == "unsupported" || why == "timeout")) system()
-                            else Downloads.noteFailed(activity, name, mime, host, incognito, why)
-                        }
-                    }
-                    else -> system()
-                }
-            }
+            .setPositiveButton(R.string.dlfix_confirm_action) { _, _ -> go() }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }

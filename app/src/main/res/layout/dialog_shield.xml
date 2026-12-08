@@ -244,4 +244,17 @@
         android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="12sp" />
 
+    <!-- 설정의 "광고 차단·보호"로 바로 간다 (W31) -->
+    <TextView
+        android:id="@+id/shieldSettings"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="?attr/selectableItemBackground"
+        android:minHeight="40dp"
+        android:gravity="center_vertical"
+        android:text="@string/shield_open_settings"
+        android:textColor="?attr/colorPrimary"
+        android:textSize="14sp" />
+
 </LinearLayout>

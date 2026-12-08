@@ -518,7 +518,57 @@ class Prefs(context: Context) {
         const val DS_NO_PREFETCH = "ds_no_prefetch"
         const val DS_SAVE_DATA = "ds_save_data"
         const val JAVASCRIPT = "javascript"
+        const val OPTIMIZATIONS = "optimizations"
+        const val GPU_EASE = "gpu_ease"
     }
+
+    // ---------------------------------------------------------- W31
+    /** 데스크톱 모드 (W31): 켜면 다시 끌 때까지 모든 탭·새 페이지를 데스크톱 User-Agent로 연다. 백업 제외(상태). */
+    var desktopGlobal: Boolean
+        get() = sp.getBoolean(KEY_DESKTOP_GLOBAL, false)
+        set(v) = sp.edit { putBoolean(KEY_DESKTOP_GLOBAL, v) }
+
+    /** 팝업 차단 (W31). 켜면 사용자가 누르지 않았는데 열리는 새 창을 막는다(명세 5.24). 기본 켬. */
+    var popupBlock: Boolean
+        get() = sp.getBoolean(KEY_POPUP_BLOCK, true)
+        set(v) = sp.edit { putBoolean(KEY_POPUP_BLOCK, v) }
+
+    /** 팝업을 허용한 사이트. 한 줄에 하나, 하위 도메인 포함 (ProtectHosts 형식). */
+    var popupAllow: List<String>
+        get() = com.orbit.browser.protect.ProtectHosts.parse(sp.getString(KEY_POPUP_ALLOW, "").orEmpty())
+        set(v) = sp.edit { putString(KEY_POPUP_ALLOW, com.orbit.browser.protect.ProtectHosts.toText(v.take(com.orbit.browser.protect.ProtectHosts.MAX))) }
+
+    /** 같은 목록을 글로 (설정의 편집 창, 시험 통로). */
+    var popupAllowText: String
+        get() = com.orbit.browser.protect.ProtectHosts.toText(popupAllow)
+        set(v) { popupAllow = com.orbit.browser.protect.ProtectHosts.parse(v) }
+
+    /** HTTPS 우선 모드 (W31, 명세 5.25): http 주소를 먼저 https로 연다. 기본 켬. */
+    var httpsFirst: Boolean
+        get() = sp.getBoolean(KEY_HTTPS_FIRST, true)
+        set(v) = sp.edit { putBoolean(KEY_HTTPS_FIRST, v) }
+
+    /** 경고 화면에서 "HTTP로 계속"을 고른 사이트(하위 도메인 포함). 시크릿 탭에서 고른 것은 넣지 않는다. */
+    var httpAllow: List<String>
+        get() = com.orbit.browser.protect.ProtectHosts.parse(sp.getString(KEY_HTTP_ALLOW, "").orEmpty())
+        set(v) = sp.edit { putString(KEY_HTTP_ALLOW, com.orbit.browser.protect.ProtectHosts.toText(v.take(com.orbit.browser.protect.ProtectHosts.MAX))) }
+    var httpAllowText: String
+        get() = com.orbit.browser.protect.ProtectHosts.toText(httpAllow)
+        set(v) { httpAllow = com.orbit.browser.protect.ProtectHosts.parse(v) }
+
+    /** 다운로드 (W31, 명세 5.10): 받기 전에 물어본다. 끄면 확인 창 없이 바로 받는다. 기본 켬. */
+    var dlAsk: Boolean
+        get() = sp.getBoolean(KEY_DL_ASK, true)
+        set(v) = sp.edit { putBoolean(KEY_DL_ASK, v) }
+
+    /** 다운로드 저장 폴더(SAF tree URI). 비면 공용 Download. 기기마다 다른 권한이라 백업하지 않는다. */
+    var dlDir: String
+        get() = sp.getString(KEY_DL_DIR, "").orEmpty()
+        set(v) = sp.edit { putString(KEY_DL_DIR, v) }
+
+    /** [pageUrl]의 페이지가 사용자 입력 없이 새 창을 열어도 되는가: 팝업 차단을 껐거나, 허용한 사이트다. */
+    fun popupAllowedOn(pageUrl: String?): Boolean =
+        !popupBlock || com.orbit.browser.protect.ProtectHosts.matches(com.orbit.browser.util.UrlUtils.host(pageUrl), popupAllow)
 
     /** 고급 설정에 들어갈 때의 경고를 다시 보이지 않는다. 백업 제외. */
     var advWarnSkip: Boolean
@@ -801,6 +851,13 @@ class Prefs(context: Context) {
         )
 
         private const val KEY_ADV_WARN_SKIP = "adv_warn_skip"
+        private const val KEY_DESKTOP_GLOBAL = "desktop_global"
+        private const val KEY_POPUP_BLOCK = "popup_block"
+        private const val KEY_POPUP_ALLOW = "popup_allow"
+        private const val KEY_HTTPS_FIRST = "https_first"
+        private const val KEY_DL_ASK = "dl_ask"
+        private const val KEY_DL_DIR = "dl_dir"
+        private const val KEY_HTTP_ALLOW = "http_allow"
 
 
         private const val KEY_SEARCH = "search_engine"

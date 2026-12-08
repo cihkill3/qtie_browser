@@ -30,7 +30,7 @@
     <string name="bar_cmd_fast_back">Fast back</string>
     <string name="bar_cmd_add_to_local">Add to local page</string>
     <string name="bar_cmd_add_bookmark">Add bookmark</string>
-    <string name="bar_cmd_desktop_site">Desktop site</string>
+    <string name="bar_cmd_desktop_site">Desktop mode</string>
     <string name="bar_cmd_site_settings">Site settings</string>
     <string name="bar_cmd_print">Print</string>
     <string name="bar_cmd_history">History</string>

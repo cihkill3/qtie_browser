@@ -25,9 +25,9 @@
     <string name="print_job_title">%1$s — %2$s</string>
     <string name="print_failed">Print could not be started</string>
     <string name="find_in_page">Find in page</string>
-    <string name="desktop_site">Desktop site</string>
-    <string name="desktop_on">Desktop site ON</string>
-    <string name="desktop_off">Desktop site OFF</string>
+    <string name="desktop_site">Desktop mode</string>
+    <string name="desktop_on">Desktop mode on for all tabs</string>
+    <string name="desktop_off">Desktop mode off</string>
     <string name="add_to_home">Add to Home screen</string>
     <string name="shortcut_added">Shortcut added to Home screen</string>
     <string name="shortcut_failed">Could not add shortcut</string>

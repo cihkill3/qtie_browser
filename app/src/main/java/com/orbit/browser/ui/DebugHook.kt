@@ -81,7 +81,7 @@ class DebugHook(
 
     companion object {
         const val TAG = "OrbitDbg"
-        val EXTRA_KEYS = listOf("pref", "backup", "restore", "inspect", "update", "blocks", "rules", "allow", "webapp", "lists", "scriptlets", "cosmetic", "textzoom", "crash", "blockedlist", "protect", "spa", "dl", "js", "gesture")
+        val EXTRA_KEYS = listOf("hfmap", "pref", "backup", "restore", "inspect", "update", "blocks", "rules", "allow", "webapp", "lists", "scriptlets", "cosmetic", "textzoom", "crash", "blockedlist", "protect", "spa", "dl", "js", "gesture")
 
         /** "이름=값"을 Prefs의 자바 setter로 넣는다(타입은 setter에 맞춤). */
         fun setPref(target: Any, spec: String): String {

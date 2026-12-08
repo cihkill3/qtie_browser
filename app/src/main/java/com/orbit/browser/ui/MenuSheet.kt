@@ -222,6 +222,8 @@ class MenuSheet(private val context: Context) {
             holder.binding.menuDivider.visibility = if (item.dividerAbove && position > 0) View.VISIBLE else View.GONE
             row.isEnabled = item.enabled
             row.alpha = if (item.enabled) 1f else 0.38f
+            // 켜진 상태(데스크톱 모드 등)를 접근성 서비스에도 알린다 (W31).
+            row.isSelected = item.active
 
             if (item.active) {
                 holder.binding.menuBadge.visibility = View.VISIBLE

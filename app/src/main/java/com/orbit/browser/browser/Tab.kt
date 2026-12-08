@@ -77,6 +77,15 @@ class Tab(val id: Long, val incognito: Boolean) {
     var progress: Int = 100
     var desktopMode: Boolean = false
 
+    /** HTTPS 우선 모드 (W31): 시도 중인 올리기와 마지막으로 띄운 경고 화면. */
+    var httpsTry: HttpsFirst.Try? = null
+    @Volatile var httpsWarn: HttpsFirst.Warn? = null
+    /** 오류 화면 자리에 넣으려고 기다리는 경고 화면 주소. */
+    var httpsWarnPending: String? = null
+
+    /** 보이지 않는 동안 데스크톱 모드가 바뀌었다 (W31): 다음에 이 탭을 보일 때 한 번 다시 불러온다. */
+    var reloadOnShow: Boolean = false
+
     /** Başlangıç ekranı gösteriliyor; WebView boş bir belge tutar. */
     var isHome: Boolean = false
 

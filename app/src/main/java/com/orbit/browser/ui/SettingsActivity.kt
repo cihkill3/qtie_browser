@@ -40,6 +40,9 @@ class SettingsActivity : AppCompatActivity() {
     /** 고급 설정 화면으로 열렸는가 (W30, 그 전의 개발자용 고급 설정 W29). 같은 Activity가 항목만 바꿔 그린다. */
     private var advMode = false
 
+    /** 열린 분류 (W31). 빈 문자열이면 첫 화면. */
+    private var section = ""
+
     private val exportLauncher = registerForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
     ) { uri -> if (uri != null) runExport(uri) }
@@ -61,15 +64,46 @@ class SettingsActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         binding.toolbar.setNavigationOnClickListener { finish() }
         binding.settingsContainer.limitContentWidth()
-        advMode = intent.getBooleanExtra(EXTRA_ADVANCED, false)
-        if (advMode) supportActionBar?.setTitle(R.string.adv_title)
+        section = intent.getStringExtra(EXTRA_SECTION) ?: if (intent.getBooleanExtra(EXTRA_ADVANCED, false)) SEC_ADVANCED else ""
+        advMode = section == SEC_ADVANCED
+        sectionTitle(section)?.let { supportActionBar?.setTitle(it) }
 
         build()
+        if (section == SEC_SITES) loadSites()
     }
 
     companion object {
-        /** true면 고급 설정 화면으로 연다 (W30). */
+        /** true면 고급 설정 화면으로 연다 (W30). EXTRA_SECTION = SEC_ADVANCED 와 같다. */
         const val EXTRA_ADVANCED = "advanced"
+        /** 열 분류 (W31). 없으면 첫 화면(분류 목록). */
+        const val EXTRA_SECTION = "section"
+        const val SEC_GENERAL = "general"
+        const val SEC_SCREEN = "screen"
+        const val SEC_A11Y = "a11y"
+        const val SEC_TABS = "tabs"
+        const val SEC_GESTURE = "gesture"
+        const val SEC_PROTECT = "protect"
+        const val SEC_PRIVACY = "privacy"
+        const val SEC_ADVANCED = "advanced"
+        /** 사이트 권한·데이터 (개인정보·데이터 안에서 연다). */
+        const val SEC_SITES = "sites"
+
+        /** 다른 화면에서 설정의 한 분류로 바로 갈 때. */
+        fun intent(context: android.content.Context, section: String): android.content.Intent =
+            android.content.Intent(context, SettingsActivity::class.java).putExtra(EXTRA_SECTION, section)
+
+        private fun sectionTitle(section: String): Int? = when (section) {
+            SEC_GENERAL -> R.string.set_cat_general
+            SEC_SCREEN -> R.string.set_cat_screen
+            SEC_A11Y -> R.string.set_cat_a11y
+            SEC_TABS -> R.string.set_cat_tabs
+            SEC_GESTURE -> R.string.set_cat_gesture
+            SEC_PROTECT -> R.string.set_cat_protect
+            SEC_PRIVACY -> R.string.set_cat_privacy
+            SEC_ADVANCED -> R.string.adv_title
+            SEC_SITES -> R.string.set_sites
+            else -> null
+        }
     }
 
     private fun setupSystemBars() {
@@ -82,18 +116,70 @@ class SettingsActivity : AppCompatActivity() {
     private fun build() {
         val c = binding.settingsContainer
         c.removeAllViews()
-        if (advMode) { buildAdvanced(); return }
+        when (section) {
+            SEC_ADVANCED -> buildAdvanced()
+            SEC_GENERAL -> buildGeneral()
+            SEC_SCREEN -> buildScreen()
+            SEC_A11Y -> buildA11y()
+            SEC_TABS -> buildTabs()
+            SEC_GESTURE -> buildGesture()
+            SEC_PROTECT -> buildProtect()
+            SEC_PRIVACY -> buildPrivacy()
+            SEC_SITES -> buildSites()
+            else -> buildHome()
+        }
+    }
 
-        header(R.string.settings_general)
+    private fun open(sec: String) = startActivity(intent(this, sec))
+
+    /** 첫 화면 (W31, 명세 8.2): 분류 목록. 누르면 그 분류의 화면으로 간다. 맨 아래는 정보. */
+    private fun buildHome() {
+        category(R.drawable.ic_settings, R.string.set_cat_general, R.string.set_cat_general_sum) { open(SEC_GENERAL) }
+        category(R.drawable.ic_dashboard_customize, R.string.set_cat_screen, R.string.set_cat_screen_sum) { open(SEC_SCREEN) }
+        category(R.drawable.ic_format_size, R.string.set_cat_a11y, R.string.set_cat_a11y_sum) { open(SEC_A11Y) }
+        category(R.drawable.ic_tabs, R.string.set_cat_tabs, R.string.set_cat_tabs_sum) { open(SEC_TABS) }
+        category(R.drawable.ic_gesture, R.string.set_cat_gesture, R.string.set_cat_gesture_sum) { open(SEC_GESTURE) }
+        category(R.drawable.ic_shield, R.string.set_cat_protect, R.string.set_cat_protect_sum) { open(SEC_PROTECT) }
+        category(R.drawable.ic_lock, R.string.set_cat_privacy, R.string.set_cat_privacy_sum) { open(SEC_PRIVACY) }
+        // 고급 설정 (W30): 들어갈 때 경고를 한 번 띄운다(다시 보지 않기 가능).
+        category(R.drawable.ic_tune, R.string.adv_title, R.string.adv_entry_sum) { openAdvanced() }
+
+        header(R.string.settings_about)
+        action(getString(R.string.pref_about_orbit), getString(R.string.pref_about_orbit_sum, com.orbit.browser.BuildConfig.VERSION_NAME)) {
+            startActivity(android.content.Intent(this, AboutActivity::class.java))
+        }
+        // 사용법 안내 다시 보기 (W26)
+        action(getString(R.string.guide_again), getString(R.string.guide_again_sum)) { GuideDialog.show(this) }
+        action(getString(R.string.set_licenses), null) {
+            startActivity(android.content.Intent(this, AboutActivity::class.java).putExtra(AboutActivity.EXTRA_LICENSES, true))
+        }
+        // Motor durumu, en altta bilgi satırı olarak.
+        action(getString(R.string.app_name), engineSummary(), null)
+    }
+
+    private fun buildGeneral() {
+        action(getString(R.string.home_page), homePageSummary()) { editHomePage() }
         action(getString(R.string.search_engine), currentSearchName()) { chooseSearchEngine() }
         switch(
             getString(R.string.pref_search_suggestions),
             getString(R.string.pref_search_suggestions_sum),
             prefs.searchSuggestions
         ) { prefs.searchSuggestions = it }
-        action(getString(R.string.home_page), homePageSummary()) { editHomePage() }
+        val isDefault = isDefaultBrowser()
+        action(
+            getString(R.string.set_default_browser),
+            getString(if (isDefault) R.string.set_default_browser_yes else R.string.set_default_browser_no)
+        ) { requestDefaultBrowser() }
+        action(getString(R.string.set_language), languageName()) { chooseLanguage() }
+    }
 
-        header(R.string.set_group_screen)
+    private fun buildScreen() {
+        action(getString(R.string.pref_theme), themeName()) { chooseTheme() }
+        switch(getString(R.string.pref_force_dark), null, prefs.forceDarkWeb) {
+            prefs.forceDarkWeb = it
+        }
+
+        header(R.string.set_sub_bars)
         switch(getString(R.string.set_tab_strip), null, prefs.showTabStrip) { prefs.showTabStrip = it }
         action(getString(R.string.set_top_size), levelName(prefs.topSizeLevel)) {
             chooseLevel(R.string.set_top_size, prefs.topSizeLevel) { prefs.topSizeLevel = it }
@@ -101,10 +187,6 @@ class SettingsActivity : AppCompatActivity() {
         action(getString(R.string.set_bottom_size), levelName(prefs.bottomSizeLevel)) {
             chooseLevel(R.string.set_bottom_size, prefs.bottomSizeLevel) { prefs.bottomSizeLevel = it }
         }
-        switch(
-            getString(R.string.set_large_touch), getString(R.string.set_large_touch_sum),
-            prefs.largeTouchTargets
-        ) { prefs.largeTouchTargets = it }
         switch(getString(R.string.set_show_bottom_bar), null, prefs.showBottomBar) {
             prefs.showBottomBar = it
         }
@@ -121,8 +203,30 @@ class SettingsActivity : AppCompatActivity() {
         action(getString(R.string.address_bar_config), getString(R.string.address_bar_config_desc)) {
             startActivity(android.content.Intent(this, com.orbit.browser.ui.chrome.AddressBarConfigActivity::class.java))
         }
+        switch(
+            getString(R.string.set_large_touch), getString(R.string.set_large_touch_sum),
+            prefs.largeTouchTargets
+        ) { prefs.largeTouchTargets = it }
+    }
 
-        header(R.string.set_group_navigation)
+    private fun buildA11y() {
+        action(getString(R.string.a11y_text_zoom), "${prefs.textZoom}%") {
+            chooseNumber(R.string.a11y_text_zoom, (50..200 step 10).toList(), prefs.textZoom, "%") {
+                prefs.textZoom = it
+            }
+        }
+        action(getString(R.string.a11y_min_font), "${prefs.minFontSize}") {
+            chooseNumber(R.string.a11y_min_font, (1..24).toList(), prefs.minFontSize, "") {
+                prefs.minFontSize = it
+            }
+        }
+        switch(
+            getString(R.string.a11y_force_zoom), getString(R.string.a11y_force_zoom_sum),
+            prefs.forceZoom
+        ) { prefs.forceZoom = it }
+    }
+
+    private fun buildTabs() {
         switch(
             getString(R.string.set_back_closes_tab), getString(R.string.set_back_closes_tab_sum),
             prefs.backClosesTab
@@ -135,9 +239,6 @@ class SettingsActivity : AppCompatActivity() {
             prefs.restoreTabs = it
             if (!it) prefs.savedSession = ""
         }
-        action(getString(R.string.pref_live_tabs), prefs.liveTabLimit.toString()) {
-            chooseLiveTabs()
-        }
 
         header(R.string.set_group_local)
         action(getString(R.string.set_local_columns), prefs.localColumns.toString()) { chooseColumns() }
@@ -145,19 +246,47 @@ class SettingsActivity : AppCompatActivity() {
             getString(R.string.set_most_visited), getString(R.string.set_most_visited_sum),
             prefs.showMostVisited
         ) { prefs.showMostVisited = it }
+    }
 
-        header(R.string.set_group_data)
-        action(getString(R.string.set_backup_export), getString(R.string.set_backup_export_sum)) {
-            exportLauncher.launch(SettingsRules.backupFileName(System.currentTimeMillis()))
+    private fun buildGesture() {
+        header(R.string.gesture_group)
+        switch(getString(R.string.gesture_pull_refresh), null, prefs.pullToRefresh) {
+            prefs.pullToRefresh = it
         }
-        action(getString(R.string.set_backup_import), getString(R.string.set_backup_import_sum)) {
-            importLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+        switch(
+            getString(R.string.settings_gesture_swipe_tabs), getString(R.string.gesture_swipe_tabs_sum),
+            prefs.swipeTabs
+        ) { prefs.swipeTabs = it }
+        switch(getString(R.string.settings_gesture_pie), null, prefs.pieControl) { prefs.pieControl = it }
+        switch(getString(R.string.settings_gesture_draw), null, prefs.gestures) { prefs.gestures = it }
+        switch(getString(R.string.gesture_visible), null, prefs.gestureVisible) {
+            prefs.gestureVisible = it
+        }
+        action(getString(R.string.gesture_commands), getString(R.string.gesture_commands_sum)) {
+            try {
+                startActivity(
+                    android.content.Intent().setClassName(
+                        this, "com.orbit.browser.ui.gesture.GestureSettingsActivity"
+                    )
+                )
+            } catch (e: android.content.ActivityNotFoundException) {
+                toast(getString(R.string.gesture_unavailable))
+            }
         }
 
-        header(R.string.set_group_language)
-        action(getString(R.string.set_language), languageName()) { chooseLanguage() }
+        header(R.string.adv_group_video)
+        switch(getString(R.string.video_seek_title), getString(R.string.video_seek_sum), prefs.videoSeek) {
+            prefs.videoSeek = it
+        }
+        switch(getString(R.string.video_rate_title), getString(R.string.video_rate_sum), prefs.videoRateGesture) {
+            prefs.videoRateGesture = it
+        }
+        switch(getString(R.string.sound_after_touch_title), getString(R.string.sound_after_touch_sum), prefs.soundAfterTouch) {
+            prefs.soundAfterTouch = it
+        }
+    }
 
-        header(R.string.settings_blocking)
+    private fun buildProtect() {
         switch(
             getString(R.string.pref_adblock), getString(R.string.pref_adblock_sum),
             prefs.adBlockEnabled
@@ -171,8 +300,35 @@ class SettingsActivity : AppCompatActivity() {
             startActivity(android.content.Intent(this, com.orbit.browser.ui.filters.FiltersActivity::class.java))
         }
         action(getString(R.string.pref_update_lists), updateSummary()) { updateLists() }
+        // 팝업 (W31, 명세 5.24)
+        switch(getString(R.string.popup_block), getString(R.string.popup_block_sum), prefs.popupBlock) {
+            prefs.popupBlock = it
+        }
+        val allow = prefs.popupAllow
+        action(
+            getString(R.string.popup_allow_list),
+            if (allow.isEmpty()) getString(R.string.popup_allow_none) else allow.take(3).joinToString(", ") + if (allow.size > 3) " …" else ""
+        ) { editPopupAllow() }
 
-        header(R.string.settings_privacy)
+        header(R.string.set_sub_sites)
+        action(getString(R.string.protect_title), protectSummary()) {
+            ProtectSheet(this, prefs, "", "") { build() }.show()
+        }
+        action(
+            getString(R.string.pref_site_exceptions), getString(R.string.pref_site_exceptions_sum)
+        ) { chooseSiteExceptions() }
+    }
+
+    private fun buildPrivacy() {
+        // HTTPS 우선 모드 (W31, 명세 5.25)
+        switch(getString(R.string.https_first), getString(R.string.https_first_sum), prefs.httpsFirst) {
+            prefs.httpsFirst = it
+        }
+        val http = prefs.httpAllow
+        action(
+            getString(R.string.https_first_allow),
+            if (http.isEmpty()) getString(R.string.popup_allow_none) else http.take(3).joinToString(", ") + if (http.size > 3) " …" else ""
+        ) { editHostList(R.string.https_first_allow, prefs.httpAllowText) { prefs.httpAllowText = it } }
         switch(getString(R.string.pref_3p_cookies), null, prefs.blockThirdPartyCookies) {
             prefs.blockThirdPartyCookies = it
         }
@@ -190,96 +346,168 @@ class SettingsActivity : AppCompatActivity() {
             toast(getString(R.string.data_cleared))
         }
 
-        header(R.string.settings_performance)
+        header(R.string.set_group_data)
         switch(
             getString(R.string.pref_block_images), getString(R.string.pref_block_images_sum),
             prefs.blockImages
         ) { prefs.blockImages = it }
-        switch(
-            getString(R.string.pref_optimizations), getString(R.string.pref_optimizations_sum),
-            prefs.optimizations
-        ) { prefs.optimizations = it }
-        switch(
-            getString(R.string.pref_turbo_gpu), getString(R.string.pref_turbo_gpu_sum),
-            prefs.gpuEase
-        ) { prefs.gpuEase = it }
+        // 사이트 권한·데이터 (W31, 명세 8.3)
+        action(getString(R.string.set_sites), getString(R.string.set_sites_sum)) { open(SEC_SITES) }
+        // 다운로드 (W31, 명세 5.10)
+        header(R.string.dl_title)
+        val dir = com.orbit.browser.browser.download.DownloadDir.tree(this)
         action(
-            getString(R.string.pref_site_exceptions), getString(R.string.pref_site_exceptions_sum)
-        ) { chooseSiteExceptions() }
+            getString(R.string.dl_set_dir),
+            dir?.let { com.orbit.browser.browser.download.DownloadDir.label(it) } ?: getString(R.string.dl_set_dir_default)
+        ) { chooseDownloadDir() }
+        switch(getString(R.string.dl_set_ask), getString(R.string.dl_set_ask_sum), prefs.dlAsk) { prefs.dlAsk = it }
 
-        header(R.string.settings_appearance)
-        action(getString(R.string.pref_theme), themeName()) { chooseTheme() }
-        switch(getString(R.string.pref_force_dark), null, prefs.forceDarkWeb) {
-            prefs.forceDarkWeb = it
+        header(R.string.set_sub_backup)
+        action(getString(R.string.set_backup_export), getString(R.string.set_backup_export_sum)) {
+            exportLauncher.launch(SettingsRules.backupFileName(System.currentTimeMillis()))
         }
+        action(getString(R.string.set_backup_import), getString(R.string.set_backup_import_sum)) {
+            importLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+        }
+    }
 
-        header(R.string.a11y_group)
-        action(getString(R.string.a11y_text_zoom), "${prefs.textZoom}%") {
-            chooseNumber(R.string.a11y_text_zoom, (50..200 step 10).toList(), prefs.textZoom, "%") {
-                prefs.textZoom = it
+    // ------------------------------------------------------------------ 사이트 권한·데이터 (W31, 명세 8.3)
+
+    /** 사이트별 저장 데이터. null이면 읽는 중. */
+    private var sites: List<com.orbit.browser.data.SiteData.Site>? = null
+
+    private fun loadSites() {
+        sites = null
+        com.orbit.browser.data.SiteData.load(this) {
+            sites = it
+            if (!isFinishing && !isDestroyed) build()
+        }
+    }
+
+    private fun size(bytes: Long): String = android.text.format.Formatter.formatShortFileSize(this, bytes)
+
+    private fun buildSites() {
+        header(R.string.sites_perm)
+        note(getString(R.string.sites_perm_note))
+        val denied = getString(R.string.sites_perm_denied)
+        action(getString(R.string.sites_perm_location), denied, null)
+        action(getString(R.string.sites_perm_camera), denied, null)
+        action(getString(R.string.sites_perm_mic), denied, null)
+        action(getString(R.string.sites_perm_notify), getString(R.string.sites_perm_unsupported), null)
+        action(
+            getString(R.string.sites_perm_popup),
+            if (prefs.popupBlock) getString(R.string.sites_popup_blocked, prefs.popupAllow.size) else getString(R.string.sites_popup_allowed)
+        ) { editPopupAllow() }
+
+        header(R.string.sites_data)
+        val list = sites
+        if (list == null) { note(getString(R.string.sites_loading)); return }
+        if (list.isEmpty()) { note(getString(R.string.sites_none)); return }
+        note(getString(R.string.sites_total, list.size, size(list.sumOf { it.total })))
+        for (s in list) {
+            val parts = ArrayList<String>(2)
+            if (s.cookies.isNotEmpty()) parts.add(getString(R.string.sites_cookies, s.cookies.size))
+            if (s.storageBytes > 0 || s.cookies.isEmpty()) parts.add(getString(R.string.sites_storage, size(s.storageBytes)))
+            action(s.site, parts.joinToString(" · ")) {
+                AlertDialog.Builder(this)
+                    .setTitle(s.site)
+                    .setMessage(getString(R.string.sites_delete_q, s.site))
+                    .setPositiveButton(R.string.sites_delete) { _, _ ->
+                        com.orbit.browser.data.SiteData.delete(s) {
+                            toast(getString(R.string.sites_deleted))
+                            if (!isFinishing && !isDestroyed) loadSites()
+                        }
+                    }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
             }
         }
-        action(getString(R.string.a11y_min_font), "${prefs.minFontSize}") {
-            chooseNumber(R.string.a11y_min_font, (1..24).toList(), prefs.minFontSize, "") {
-                prefs.minFontSize = it
-            }
+        action(getString(R.string.sites_delete_all), null) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.sites_delete_all)
+                .setMessage(R.string.sites_delete_all_q)
+                .setPositiveButton(R.string.sites_delete) { _, _ ->
+                    com.orbit.browser.data.SiteData.deleteAll {
+                        toast(getString(R.string.sites_deleted))
+                        loadSites()
+                    }
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
         }
-        switch(
-            getString(R.string.a11y_force_zoom), getString(R.string.a11y_force_zoom_sum),
-            prefs.forceZoom
-        ) { prefs.forceZoom = it }
+    }
 
-        header(R.string.gesture_group)
-        switch(getString(R.string.gesture_pull_refresh), null, prefs.pullToRefresh) {
-            prefs.pullToRefresh = it
-        }
-        switch(
-            getString(R.string.settings_gesture_swipe_tabs), getString(R.string.gesture_swipe_tabs_sum),
-            prefs.swipeTabs
-        ) { prefs.swipeTabs = it }
-        switch(getString(R.string.settings_gesture_pie), null, prefs.pieControl) { prefs.pieControl = it }
-        switch(getString(R.string.video_seek_title), getString(R.string.video_seek_sum), prefs.videoSeek) {
-            prefs.videoSeek = it
+    private val dirLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            try { com.orbit.browser.browser.download.DownloadDir.set(this, uri) }
+            catch (e: Exception) { toast(getString(R.string.dl_set_dir_failed)) }
             build()
         }
-        switch(getString(R.string.video_rate_title), getString(R.string.video_rate_sum), prefs.videoRateGesture) {
-            prefs.videoRateGesture = it
-            build()
-        }
-        switch(getString(R.string.sound_after_touch_title), getString(R.string.sound_after_touch_sum), prefs.soundAfterTouch) {
-            prefs.soundAfterTouch = it
-        }
-        switch(getString(R.string.settings_gesture_draw), null, prefs.gestures) { prefs.gestures = it }
-        switch(getString(R.string.gesture_visible), null, prefs.gestureVisible) {
-            prefs.gestureVisible = it
-        }
-        action(getString(R.string.gesture_commands), getString(R.string.gesture_commands_sum)) {
-            try {
-                startActivity(
-                    android.content.Intent().setClassName(
-                        this, "com.orbit.browser.ui.gesture.GestureSettingsActivity"
-                    )
-                )
-            } catch (e: android.content.ActivityNotFoundException) {
-                toast(getString(R.string.gesture_unavailable))
+    }
+
+    /** 저장 위치: 기본(공용 Download) 또는 시스템 화면에서 고른 폴더. */
+    private fun chooseDownloadDir() {
+        val items = arrayOf(getString(R.string.dl_set_dir_default), getString(R.string.dl_set_dir_pick))
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dl_set_dir)
+            .setItems(items) { _, which ->
+                if (which == 0) { com.orbit.browser.browser.download.DownloadDir.set(this, null); build() }
+                else try { dirLauncher.launch(com.orbit.browser.browser.download.DownloadDir.initial) }
+                catch (e: android.content.ActivityNotFoundException) { toast(getString(R.string.gesture_unavailable)) }
             }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    /** 팝업 허용 사이트: 한 줄에 하나씩 적는다. 지우려면 그 줄을 지운다. */
+    private fun editPopupAllow() = editHostList(R.string.popup_allow_list, prefs.popupAllowText) { prefs.popupAllowText = it }
+
+    /** 사이트 목록 편집 창: 한 줄에 하나. */
+    private fun editHostList(titleRes: Int, text: String, save: (String) -> Unit) {
+        val input = EditText(this).apply {
+            hint = getString(R.string.popup_allow_hint)
+            minLines = 3
+            setText(text)
         }
+        AlertDialog.Builder(this)
+            .setTitle(titleRes)
+            .setView(pad(input))
+            .setPositiveButton(R.string.save) { _, _ ->
+                save(input.text.toString())
+                build()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
 
-        // 고급 설정 (W30): 늘 보인다. 들어갈 때 경고를 한 번 띄운다(다시 보지 않기 가능).
-        // 여기로 옮긴 것: 메모리에 유지할 탭 수, 터보 팩, 일반 요소 숨김 필터, 사용자 규칙·필터 주소, 영상 스와이프 속도·끌 사이트,
-        // JavaScript, 홈 바로가기 초기화, 마지막 충돌 기록.
-        header(R.string.adv_title)
-        action(getString(R.string.adv_title), getString(R.string.adv_entry_sum)) { openAdvanced() }
-
-        header(R.string.settings_about)
-        // 사용법 안내 다시 보기 (W26)
-        action(getString(R.string.guide_again), getString(R.string.guide_again_sum)) { GuideDialog.show(this) }
-        action(getString(R.string.pref_about_orbit), getString(R.string.pref_about_orbit_sum, com.orbit.browser.BuildConfig.VERSION_NAME)) {
-            startActivity(android.content.Intent(this, AboutActivity::class.java))
+    /** 보호 연결 줄의 요약: 끔 / 목록 사이트 / 모든 사이트. */
+    private fun protectSummary(): String = getString(
+        when (prefs.protectScope) {
+            1 -> R.string.set_protect_list
+            2 -> R.string.set_protect_all
+            else -> R.string.adv_off
         }
+    )
 
-        // Motor durumu, en altta bilgi satırı olarak.
-        action(getString(R.string.app_name), engineSummary(), null)
+    // ------------------------------------------------------------------ 기본 브라우저 (W31)
+
+    private val roleLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { build() }
+
+    private fun isDefaultBrowser(): Boolean {
+        val rm = getSystemService(android.app.role.RoleManager::class.java) ?: return false
+        return rm.isRoleAvailable(android.app.role.RoleManager.ROLE_BROWSER) && rm.isRoleHeld(android.app.role.RoleManager.ROLE_BROWSER)
+    }
+
+    /** 기본 브라우저가 아니면 시스템의 선택 창을, 이미 기본이거나 창을 띄울 수 없으면 기본 앱 설정을 연다. */
+    private fun requestDefaultBrowser() {
+        val rm = getSystemService(android.app.role.RoleManager::class.java)
+        val role = android.app.role.RoleManager.ROLE_BROWSER
+        try {
+            if (rm != null && rm.isRoleAvailable(role) && !rm.isRoleHeld(role)) roleLauncher.launch(rm.createRequestRoleIntent(role))
+            else roleLauncher.launch(android.content.Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+        } catch (e: android.content.ActivityNotFoundException) {
+            toast(getString(R.string.gesture_unavailable))
+        }
     }
 
     // ------------------------------------------------------------------ 고급 설정 (W30, 명세 8.1)
@@ -367,6 +595,13 @@ class SettingsActivity : AppCompatActivity() {
         action(getString(R.string.pref_live_tabs), "${prefs.liveTabLimit} · ${getString(R.string.pref_live_tabs_sum)}") {
             chooseLiveTabs()
         }.resettable(Prefs.DEFAULT_LIVE_TABS.toString(), Prefs.AdvKey.LIVE_TABS)
+        // W31: 일반 설정의 "성능" 묶음에 있던 둘을 여기로 합쳤다.
+        switch(getString(R.string.pref_optimizations), getString(R.string.pref_optimizations_sum), prefs.optimizations) {
+            prefs.optimizations = it
+        }.resettable(on, Prefs.AdvKey.OPTIMIZATIONS)
+        switch(getString(R.string.pref_turbo_gpu), getString(R.string.pref_turbo_gpu_sum), prefs.gpuEase) {
+            prefs.gpuEase = it
+        }.resettable(off, Prefs.AdvKey.GPU_EASE)
         warning(getString(R.string.pref_turbo_warning))
         switch(getString(R.string.pref_turbo), null, prefs.turboPack) {
             prefs.turboPack = it
@@ -537,6 +772,14 @@ class SettingsActivity : AppCompatActivity() {
             r.root.isClickable = false
         }
         binding.settingsContainer.addView(r.root)
+        return r
+    }
+
+    /** 첫 화면의 분류 줄: 아이콘 + 이름 + 들어 있는 것. */
+    private fun category(iconRes: Int, titleRes: Int, summaryRes: Int, onClick: () -> Unit): RowSettingBinding {
+        val r = action(getString(titleRes), getString(summaryRes), onClick)
+        r.rowIcon.setImageResource(iconRes)
+        r.rowIcon.visibility = View.VISIBLE
         return r
     }
 

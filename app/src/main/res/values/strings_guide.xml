@@ -11,7 +11,7 @@
     <string name="guide_1">The bottom bar\n\nThe bar at the bottom has Previous tab, Next tab, Back, Forward, Tabs, Find, Close tab and Settings.\n\nSwipe the page up to hide the bars, swipe down to bring them back.\n\nEvery feature is also in the ⋮ menu next to the address bar.</string>
     <string name="guide_2">Draw gestures\n\nTap the page once, then touch again right away and drag.\n\n←  Back\n→  Forward\n↑  Top of page\n↓  Bottom of page\n↓→  Close tab\n↓←  New tab\n↑↓  Reload</string>
     <string name="guide_3">Pie menu\n\nDrag inward from the faint strip on the left or right edge of the screen. A half-circle menu opens; lift your finger on the item you want.\n\nItems: Tabs, Top of page, Back, Bottom of page, New tab.</string>
-    <string name="guide_4">Change it or turn it off\n\nSettings &gt; Gestures: turn draw gestures or the pie menu off, or change what they do.\n\nSettings &gt; Screen: choose the bottom bar buttons and sizes.\n\nYou can open this guide again from Settings &gt; About &gt; Quick guide.</string>
+    <string name="guide_4">Change it or turn it off\n\nSettings &gt; Gestures and video: turn draw gestures or the pie menu off, or change what they do.\n\nSettings &gt; Screen and bars: choose the bottom bar buttons and sizes.\n\nYou can open this guide again from Settings &gt; About &gt; Quick guide.</string>
 
     <string name="home_seed_naver">NAVER</string>
     <string name="home_seed_daum">Daum</string>

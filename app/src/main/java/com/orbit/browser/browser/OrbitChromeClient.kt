@@ -31,6 +31,8 @@ class OrbitChromeClient(
 
         /** 사용자 입력 없이 열려던 새 창을 막았다. [url]은 그 창이 가려던 http(s) 주소. */
         fun onPopupBlocked(tab: Tab, url: String) {}
+        /** 이 탭의 페이지는 사용자 입력 없이도 새 창을 열 수 있는가 (W31: 팝업 차단을 껐거나 허용한 사이트). */
+        fun popupAllowedFor(tab: Tab): Boolean = false
 
         /** Sayfa betiği kendi açtığı pencereyi `window.close()` ile kapattı. */
         fun onCloseTab(tab: Tab)
@@ -68,7 +70,7 @@ class OrbitChromeClient(
     ): Boolean {
         if (resultMsg?.obj !is WebView.WebViewTransport) return false
         val ow = view as? OrbitWebView
-        val allowed = PopupPolicy.allow(
+        val allowed = host.popupAllowedFor(tab) || PopupPolicy.allow(
             isUserGesture, android.os.SystemClock.uptimeMillis(), ow?.lastUserInputAt ?: 0L, ow?.popupInputUsed ?: -1L
         )
         if (com.orbit.browser.BuildConfig.DEBUG) android.util.Log.i("OrbitPopup", "createWindow gesture=$isUserGesture allowed=$allowed")

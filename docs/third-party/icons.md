@@ -54,7 +54,9 @@ Google Material Symbols Rounded (굵기 400, 광학 크기 24, 24dp). 원본: ht
 | `ic_warning` | warning | 아니오 |
 | `ic_bookmark_filled` | bookmark | 예 |
 | `ic_gesture` | gesture (Material Icons, Apache-2.0) | 예 |
+| `ic_format_size` | format_size | 아니오 |
 | `ic_app_logo` | (자체 제작, Material Symbols 아님) | - |
+| `ic_launcher_background` | (자체 제작, Material Symbols 아님) | - |
 | `ic_launcher_foreground` | (자체 제작, Material Symbols 아님) | - |
 
 ## 라이선스

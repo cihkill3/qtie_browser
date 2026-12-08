@@ -75,6 +75,9 @@ class OrbitWebViewClient(
 
         /** Ana belgenin sertifikası doğrulanamadı; sayfa açılmadı. */
         fun onMainFrameSslError(tab: Tab, url: String) {}
+
+        /** HTTPS 우선 경고 화면에서 "뒤로"를 눌렀는데 돌아갈 기록이 없다 (W31). */
+        fun onHttpsFirstBack(tab: Tab) {}
     }
 
     /** Son kozmetik enjeksiyonun adresi ve hazırlanmış betiği (ana iş parçacığı). */
@@ -125,6 +128,12 @@ class OrbitWebViewClient(
     ): WebResourceResponse? {
         // 다른 앱이 건넨 파일의 사본 (W29): 차단·다운로드 판단보다 먼저 돌려준다. 그 주소가 아니면 null
         OpenedFiles.respond(context, request.url.toString(), request.isForMainFrame)?.let { return it }
+        // HTTPS 우선 경고 화면 (W31): 앱이 만든 문서를 내준다. 이 호스트는 네트워크로 나가지 않는다
+        if (request.url.host == HttpsFirst.ACTION_HOST) {
+            val html = tab.httpsWarn?.html?.takeIf { request.url.path == HttpsFirst.WARN_PATH }
+                ?: return WebResourceResponse("text/plain", "utf-8", 404, "Not Found", emptyMap(), java.io.ByteArrayInputStream(ByteArray(0)))
+            return WebResourceResponse("text/html", "utf-8", 200, "OK", mapOf("Cache-Control" to "no-store"), html.byteInputStream())
+        }
         val r = intercept(view, request)
         if (r != null || request.isForMainFrame) return r
         // 막지 않은 프레임 이동(숨은 iframe으로 받는 다운로드): 후보면 앱이 먼저 받는다 (W20-5)
@@ -325,6 +334,9 @@ class OrbitWebViewClient(
     ) {
         handler.cancel()
         val url = error.url.orEmpty()
+        // HTTPS 우선 (W31): https로 올려 본 문서의 인증서가 맞지 않는다 → 경고 화면에서 고른다
+        val t = tab.httpsTry
+        if (t != null && HttpsFirst.hostOf(url) == HttpsFirst.hostOf(t.httpsUrl)) { HttpsFirstNav.fail(tab, view); return }
         val expected = tab.pendingUrl ?: tab.pageUrl
         if (url.isNotEmpty() && (url == expected || UrlUtils.host(url) == UrlUtils.host(expected) &&
                 UrlUtils.host(url).isNotEmpty() && tab.pageUrl.isEmpty())
@@ -333,9 +345,67 @@ class OrbitWebViewClient(
         }
     }
 
+    /** HTTPS 우선 (W31): https로 올려 본 문서를 열지 못했다. 이름을 못 찾았거나 인터넷이 끊긴 것은 https 탓이 아니므로 기본 오류 화면에 맡긴다. */
+    override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
+        if (request.isForMainFrame && tab.httpsTry != null) {
+            val d = error.description?.toString().orEmpty()
+            if (error.errorCode == ERROR_HOST_LOOKUP || d.contains("ERR_NAME_NOT_RESOLVED") || d.contains("ERR_INTERNET_DISCONNECTED")) {
+                HttpsFirstNav.cancel(tab)
+            } else {
+                HttpsFirstNav.fail(tab, view, errorShown = true)
+                return
+            }
+        }
+        super.onReceivedError(view, request, error)
+    }
+
+    /** 경고 화면의 버튼. "계속"은 이 탭에 띄운 화면의 값(nonce)이 맞을 때만 듣는다. */
+    private fun httpsFirstAction(view: WebView, uri: Uri) {
+        when (uri.path) {
+            "/continue" -> {
+                val w = tab.httpsWarn ?: return
+                if (uri.getQueryParameter("n") != w.nonce) return
+                val h = HttpsFirst.hostOf(w.httpUrl)
+                HttpsFirst.allowSession(h)
+                if (!tab.incognito) com.orbit.browser.protect.ProtectHosts.normalize(h)?.let { prefs.httpAllow = (prefs.httpAllow + it).distinct() }
+                // 경고 화면을 기록에 남기지 않게 그 자리에서 바꾼다
+                if (view.settings.javaScriptEnabled) view.evaluateJavascript("location.replace(" + JSONObject.quote(w.httpUrl) + ")", null)
+                else view.loadUrl(w.httpUrl)
+            }
+            "/back" -> if (view.canGoBack()) view.goBack() else callbacks.onHttpsFirstBack(tab)
+        }
+    }
+
+    /** 경고 화면은 앱이 넣은 문서다: 주소로는 원래 http 주소를 보인다. */
+    private fun shownUrl(url: String): String =
+        if (url.startsWith("https://" + HttpsFirst.ACTION_HOST + "/")) tab.httpsWarn?.httpUrl ?: url else url
+
     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
         val uri = request.url
         val scheme = uri.scheme?.lowercase()
+        if (request.isForMainFrame) {
+            if (scheme == "https" && uri.host == HttpsFirst.ACTION_HOST && uri.path != HttpsFirst.WARN_PATH) { httpsFirstAction(view, uri); return true }
+            val s = uri.toString()
+            val t = tab.httpsTry
+            if (scheme == "http") {
+                if (t != null && request.isRedirect && HttpsFirst.hostOf(s) == HttpsFirst.hostOf(t.httpUrl)) {
+                    // https로 열었더니 서버가 http로 돌려보냈다: https를 지원하지 않는 것으로 본다
+                    view.stopLoading()
+                    HttpsFirstNav.fail(tab, view)
+                    return true
+                }
+                val up = HttpsFirstNav.begin(tab, view, prefs, s)
+                if (up != s) {
+                    val headers = HashMap<String, String>()
+                    request.requestHeaders?.get("Referer")?.let { headers["Referer"] = it }
+                    view.loadUrl(up, headers)
+                    return true
+                }
+            } else if (t != null && !request.isRedirect) {
+                // 기다리는 동안 다른 곳으로 간다: 앞의 시도는 버린다
+                HttpsFirstNav.cancel(tab)
+            }
+        }
         val decision = externalDecision(scheme, request.isForMainFrame, request.hasGesture())
         if (decision != ExternalDecision.WEBVIEW) {
             android.util.Log.d("OrbitExt", "$decision scheme=$scheme main=${request.isForMainFrame} gesture=${request.hasGesture()}")
@@ -361,7 +431,9 @@ class OrbitWebViewClient(
         super.onReceivedHttpAuthRequest(view, handler, host, realm)
     }
 
-    override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+    override fun onPageStarted(view: WebView, url0: String, favicon: Bitmap?) {
+        val url = shownUrl(url0)
+        if (url !== url0) tab.httpsWarnPending = null   // 경고 화면이 열리기 시작했다
         // "about:blank" başlangıç ekranının taşıyıcısıdır, gerçek gezinme değil.
         if (url != BLANK) tab.isHome = false
         // Taban rengi belgeye göre: başlangıç ekranında tema zemini, gerçek
@@ -382,7 +454,9 @@ class OrbitWebViewClient(
         injectCosmetic(view, url)
     }
 
-    override fun onPageFinished(view: WebView, url: String) {
+    override fun onPageFinished(view: WebView, url0: String) {
+        val url = shownUrl(url0)
+        HttpsFirstNav.replaceError(tab, view)
         tab.pageUrl = url
         callbacks.onPageUrlChanged(tab, url)
         callbacks.onPageFinished(tab)
@@ -390,7 +464,10 @@ class OrbitWebViewClient(
         injectCosmetic(view, url)
     }
 
-    override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
+    override fun doUpdateVisitedHistory(view: WebView, url0: String, isReload: Boolean) {
+        val url = shownUrl(url0)
+        // HTTPS 우선 (W31): 문서가 열리기 시작했다 → 올리기 성공
+        if (tab.httpsTry != null) HttpsFirstNav.cancel(tab)
         callbacks.onHistoryUpdated(tab)
         // Tek sayfalık uygulamalarda adres yalnızca burada değişir.
         if (url != tab.pageUrl) {

@@ -328,6 +328,7 @@ class WebappActivity : ComponentActivity(), OrbitWebViewClient.Callbacks, OrbitC
     }
 
     override fun onCreateNewTab(): Tab? = null
+    override fun popupAllowedFor(tab: Tab): Boolean = prefs.popupAllowedOn(tab.pageUrl)
     override fun onNewTabReady(tab: Tab) = Unit
     override fun onCloseTab(tab: Tab) = Unit
 

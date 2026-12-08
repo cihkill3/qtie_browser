@@ -141,6 +141,11 @@ class MainActivity : AppCompatActivity(),
         val log = { s: String -> android.util.Log.i(DebugHook.TAG, "$k $s") }
         return when (k) {
             "pref" -> DebugHook.setPref(prefs, v)
+            // W31 시험: "앞부분|바꿀 앞부분" (비우면 해제). 이번 실행의 http 허용도 지운다
+            "hfmap" -> {
+                com.orbit.browser.browser.HttpsFirst.debugMap = if (v.contains('|')) v.substringBefore('|') to v.substringAfter('|') else null
+                com.orbit.browser.browser.HttpsFirst.resetSession(); "ok"
+            }
             "rules" -> { prefs.customRules = v.replace("\\n", "\n"); adblock.rebuild(); "ok" }
             "allow" -> {
                 val host = v.removePrefix("-")
@@ -1334,7 +1339,7 @@ class MainActivity : AppCompatActivity(),
         MenuSheet(this).showCommands(this, binding.navMenu) { c ->
             when (c) {
                 com.orbit.browser.browser.command.Command.TOGGLE_DARK_WEB -> prefs.forceDarkWeb
-                com.orbit.browser.browser.command.Command.DESKTOP_SITE -> tabs.current?.desktopMode == true
+                com.orbit.browser.browser.command.Command.DESKTOP_SITE -> prefs.desktopGlobal
                 else -> false
             }
         }
@@ -1921,8 +1926,8 @@ class MainActivity : AppCompatActivity(),
             Command.CLOSE_OTHER_TABS -> tabs.size > 1
             Command.RELOAD -> tab != null && !tab.isHome
             Command.FIND_IN_PAGE, Command.SCROLL_TOP, Command.SCROLL_BOTTOM,
-            Command.PAGE_UP, Command.PAGE_DOWN, Command.PRINT, Command.CAPTURE_VIEWPORT,
-            Command.DESKTOP_SITE -> web != null && hasPage(tab)
+            Command.PAGE_UP, Command.PAGE_DOWN, Command.PRINT, Command.CAPTURE_VIEWPORT -> web != null && hasPage(tab)
+            Command.DESKTOP_SITE -> true
             Command.SHARE, Command.PIN_SHORTCUT, Command.OPEN_EXTERNALLY, Command.COPY_URL,
             Command.ADD_TO_LOCAL, Command.ADD_BOOKMARK, Command.SITE_SETTINGS -> hasPage(tab)
             Command.SWITCH_BAR_ROW -> binding.bottomBarView.hasSubRow
@@ -2059,10 +2064,18 @@ class MainActivity : AppCompatActivity(),
                     updateBookmarkButton()
                 }
             }
-            Command.DESKTOP_SITE -> tab?.let {
-                it.desktopMode = !it.desktopMode
-                it.webView?.let { w -> WebViewFactory.setDesktopMode(w, it.desktopMode) }
-                toast(getString(if (it.desktopMode) R.string.desktop_on else R.string.desktop_off))
+            // 데스크톱 모드 (W31): 탭 하나가 아니라 전체. 다시 누를 때까지 모든 탭과 새로 여는 페이지에 적용한다.
+            Command.DESKTOP_SITE -> {
+                val on = !prefs.desktopGlobal
+                prefs.desktopGlobal = on
+                for (t in tabs.tabs) {
+                    t.desktopMode = on
+                    val w = t.webView ?: continue
+                    // 보이는 탭만 바로 다시 불러온다. 나머지는 User-Agent만 바꿔 두고, 그 탭을 보일 때 다시 불러온다.
+                    if (t === tab && !t.isHome) WebViewFactory.setDesktopMode(w, on)
+                    else { WebViewFactory.applyDesktopMode(w, on); t.reloadOnShow = !t.isHome }
+                }
+                toast(getString(if (on) R.string.desktop_on else R.string.desktop_off))
             }
             Command.SITE_SETTINGS -> showShieldDialog()
             Command.PRINT -> web?.let { printPage(it, tab.title, url) }
@@ -2583,15 +2596,42 @@ class MainActivity : AppCompatActivity(),
         val bar = com.google.android.material.snackbar.Snackbar.make(
             binding.root, getString(R.string.popup_blocked_from, UrlUtils.host(url).ifEmpty { url.take(60) }), 8000
         )
-        bar.setAction(R.string.popup_open) {
-            if (isFinishing || tab !in tabs.tabs) return@setAction
-            val ok = checkedUrl(url, com.orbit.browser.util.UrlPolicy.Source.LINK) ?: return@setAction
+        val open = fun() {
+            if (isFinishing || tab !in tabs.tabs) return
+            val ok = checkedUrl(url, com.orbit.browser.util.UrlPolicy.Source.LINK) ?: return
             val t = tabs.newTab(ok, tab.incognito, select = true, parent = tab)
             t.opener = tab
             t.popupOpenerUrl = tab.pageUrl
             refreshChromeNow()
         }
+        bar.setAction(R.string.popup_open) { open() }
+        // "이 사이트 허용" (W31): 연 쪽 사이트를 허용 목록에 넣고 막힌 창을 연다. 시크릿 탭에서는 보이지 않는다(방문 흔적이 설정에 남는다).
+        val site = com.orbit.browser.protect.ProtectHosts.normalize(UrlUtils.host(tab.pageUrl))
+        val actionBtn = bar.view.findViewById<android.widget.Button>(com.google.android.material.R.id.snackbar_action)
+        val row = actionBtn?.parent as? android.widget.LinearLayout
+        if (site != null && !tab.incognito && row != null) {
+            val allow = com.google.android.material.button.MaterialButton(
+                actionBtn.context, null, com.google.android.material.R.attr.snackbarButtonStyle
+            ).apply {
+                setText(R.string.popup_allow_site)
+                setTextColor(actionBtn.textColors)
+                setOnClickListener {
+                    prefs.popupAllow = (prefs.popupAllow + site).distinct()
+                    bar.dismiss()
+                    toast(getString(R.string.popup_allowed_site, site))
+                    open()
+                }
+            }
+            row.addView(allow, row.indexOfChild(actionBtn))
+        }
         bar.show()
+    }
+
+    override fun popupAllowedFor(tab: Tab): Boolean = prefs.popupAllowedOn(tab.pageUrl)
+
+    /** HTTPS 우선 경고 화면의 "뒤로": 돌아갈 기록이 없으면 평소의 뒤로 가기(탭 닫기·홈)와 같다. */
+    override fun onHttpsFirstBack(tab: Tab) {
+        if (!isFinishing && tab === tabs.current) navigateBack()
     }
 
     private fun hideSystemBars() {

@@ -20,7 +20,7 @@ import java.util.WeakHashMap
  *   문서에 처음부터 적힌 이미지는 WebView가 먼저 받기 시작해서 줄지 않는다(W30 측정: 나중에 넣은 30개 중 30개 미룸,
  *   처음부터 있던 20개는 20개 다 받음). "최적화"의 같은 기능은 묶음째 넣은 이미지에만 듣는다(같은 측정에서 10개).
  * - 미리 불러오기 끄기: link의 rel에서 prefetch·prerender를 뺀다(스크립트가 넣는 것은 넣기 전에, 문서에 적힌 것은
- *   들어온 직후에). 영상·음성의 preload는 metadata로 낮춘다. link rel=preload는 그 페이지가 곧 쓰는 자원이라
+ *   들어온 직후에 — 드물게 그 사이에 요청이 먼저 나간다, AT 7회 중 1회). 영상·음성의 preload는 metadata로 낮춘다. link rel=preload는 그 페이지가 곧 쓰는 자원이라
  *   건드리지 않는다(막으면 페이지가 깨진다). 요청 단계에서 막지는 못한다: WebView는 shouldInterceptRequest에
  *   Purpose 헤더를 넘겨주지 않아 미리 불러오기 요청을 가려낼 수 없다(W30에서 확인).
  * - Save-Data: 앱이 직접 여는 요청(주소창·북마크·새 탭)에 헤더를 붙이고, 문서에는 navigator.connection.saveData = true 로 보인다.

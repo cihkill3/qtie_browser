@@ -57,6 +57,10 @@ class ShieldSheet(
         dialog.setContentView(binding.root)
 
         binding.shieldHost.text = host
+        binding.shieldSettings.setOnClickListener {
+            dialog.dismiss()
+            context.startActivity(SettingsActivity.intent(context, SettingsActivity.SEC_PROTECT))
+        }
         binding.shieldBlockedPageCount.text = blockedOnPage.toString()
         (binding.shieldBlockedPageCount.parent as android.view.View).setOnClickListener { showBlockedList() }
         binding.shieldBlockedTotalCount.text = String.format("%,d", blockedTotal)

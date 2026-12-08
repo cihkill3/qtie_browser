@@ -4,8 +4,8 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-  <path android:strokeColor="#FFFFFF" android:strokeWidth="9.5" android:strokeLineCap="round"
+  <path android:strokeColor="@color/logo_white" android:strokeWidth="9.5" android:strokeLineCap="round"
       android:pathData="M51.684,72.858A19,19 0 1 1 70.929,62.626"/>
-  <path android:fillColor="#FFD84A"
+  <path android:fillColor="@color/logo_yellow"
       android:pathData="M78.842,69.585Q80.676,68.787 78.926,67.817L62.308,58.606Q60.559,57.636 60.854,59.615L63.051,74.353Q63.345,76.331 65.180,75.532Z"/>
 </vector>

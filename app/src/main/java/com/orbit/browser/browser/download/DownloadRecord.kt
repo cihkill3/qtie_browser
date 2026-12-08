@@ -29,6 +29,8 @@ data class DownloadRecord(
     val userAgent: String? = null,
     /** 시크릿 탭에서 받은 것: 파일에 기록하지 않아 앱을 다시 켜면 목록에서 사라진다(파일은 남는다). */
     val incognito: Boolean = false,
+    /** 받을 때 사용자가 고른 저장 폴더(tree URI, W31). 시스템 다운로드는 다 받은 뒤 이 폴더로 옮긴다. 없으면 공용 Download. */
+    val dest: String? = null,
 ) {
     enum class Status { RUNNING, DONE, FAILED, CANCELED }
     enum class Kind { SYSTEM, PAGE }

@@ -60,4 +60,77 @@
     <string name="seektune_v2">v2 (px/s, full acceleration)</string>
     <string name="seektune_gcap">g_max cap (s/px)</string>
     <string name="seektune_reset">Reset to defaults</string>
+    <!-- W31: settings home (categories) -->
+    <string name="set_cat_general">General</string>
+    <string name="set_cat_general_sum">Home page, search engine, default browser, language</string>
+    <string name="set_cat_screen">Screen and bars</string>
+    <string name="set_cat_screen_sum">Theme, tab strip, top and bottom bars, buttons</string>
+    <string name="set_cat_a11y">Text and accessibility</string>
+    <string name="set_cat_a11y_sum">Text size, minimum font size, zoom</string>
+    <string name="set_cat_tabs">Tabs and home</string>
+    <string name="set_cat_tabs_sum">Closing and restoring tabs, home screen</string>
+    <string name="set_cat_gesture">Gestures and video</string>
+    <string name="set_cat_gesture_sum">Pull to refresh, pie, draw gestures, video seeking</string>
+    <string name="set_cat_protect">Ad blocking and protection</string>
+    <string name="set_cat_protect_sum">Ads and trackers, filter lists, pop-ups, protected connection</string>
+    <string name="set_cat_privacy">Privacy and data</string>
+    <string name="set_cat_privacy_sum">HTTPS first, cookies, history, site data, downloads, backup</string>
+    <string name="set_sub_bars">Top and bottom bars</string>
+    <string name="set_sub_sites">Per site</string>
+    <string name="set_default_browser">Set as default browser</string>
+    <string name="set_default_browser_yes">This is your default browser</string>
+    <string name="set_default_browser_no">Open links from other apps with this app</string>
+    <string name="set_licenses">Open source licenses</string>
+    <string name="set_protect_list">On for listed sites</string>
+    <string name="set_protect_all">On for all sites</string>
+    <string name="shield_open_settings">Ad blocking and protection settings</string>
+    <!-- W31: pop-ups -->
+    <string name="popup_block">Block pop-ups</string>
+    <string name="popup_block_sum">Stops new windows that open without you tapping</string>
+    <string name="popup_allow_list">Sites allowed to open pop-ups</string>
+    <string name="popup_allow_none">None</string>
+    <string name="popup_allow_hint">One site per line, for example example.com</string>
+    <string name="popup_allow_site">Allow this site</string>
+    <string name="popup_allowed_site">Pop-ups allowed for %1$s</string>
+    <!-- W31: HTTPS-first -->
+    <string name="https_first">HTTPS-first mode</string>
+    <string name="https_first_sum">Opens http addresses over a secure connection (https) first and warns you when that fails</string>
+    <string name="https_first_allow">Sites opened over HTTP</string>
+    <string name="hf_title">This site could not be opened securely</string>
+    <string name="hf_body">%1$s did not open over HTTPS (a secure connection). If you continue over HTTP, other people on the same network can see or change what you send and receive. Do not enter passwords or card numbers.</string>
+    <string name="hf_back">Go back</string>
+    <string name="hf_continue">Continue over HTTP</string>
+    <!-- W31: downloads -->
+    <string name="dl_set_dir">Save location</string>
+    <string name="dl_set_dir_default">Download (default)</string>
+    <string name="dl_set_dir_pick">Choose another folder…</string>
+    <string name="dl_set_dir_failed">This folder cannot be used</string>
+    <string name="dl_set_ask">Ask before downloading</string>
+    <string name="dl_set_ask_sum">When off, downloads start without a confirmation</string>
+    <string name="set_sub_backup">Backup</string>
+    <!-- W31: site permissions and data -->
+    <string name="set_sites">Site permissions and data</string>
+    <string name="set_sites_sum">Data stored by each site, permission status</string>
+    <string name="sites_perm">Permissions</string>
+    <string name="sites_perm_note">This app does not ask for location, camera or microphone access. Requests from web sites are denied.</string>
+    <string name="sites_perm_location">Location</string>
+    <string name="sites_perm_camera">Camera</string>
+    <string name="sites_perm_mic">Microphone</string>
+    <string name="sites_perm_notify">Notifications</string>
+    <string name="sites_perm_denied">Denied for all sites</string>
+    <string name="sites_perm_unsupported">Not supported</string>
+    <string name="sites_perm_popup">Pop-ups</string>
+    <string name="sites_popup_blocked">Blocked (%1$d allowed sites)</string>
+    <string name="sites_popup_allowed">Allowed for all sites (pop-up blocking is off)</string>
+    <string name="sites_data">Stored data</string>
+    <string name="sites_loading">Loading…</string>
+    <string name="sites_none">No stored data</string>
+    <string name="sites_total">%1$d sites · %2$s</string>
+    <string name="sites_cookies">%1$d cookies</string>
+    <string name="sites_storage">Storage %1$s</string>
+    <string name="sites_delete">Delete</string>
+    <string name="sites_delete_q">Delete the cookies and storage of %1$s? You may be signed out of this site.</string>
+    <string name="sites_delete_all">Delete data of all sites</string>
+    <string name="sites_delete_all_q">Delete the cookies and storage of all sites? Browsing history is kept.</string>
+    <string name="sites_deleted">Deleted</string>
 </resources>

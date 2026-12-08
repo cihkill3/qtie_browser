@@ -79,4 +79,10 @@
     <!-- 상태 표시 색 (보호 켜짐/꺼짐) -->
     <color name="status_ok">#16A34A</color>
     <color name="status_warn">#EA580C</color>
+
+    <!-- 앱 로고·런처 아이콘의 고정 색 (테마와 무관, W31: drawable의 색 리터럴을 옮김) -->
+    <color name="logo_blue">#2563EB</color>
+    <color name="logo_cyan">#22C3F3</color>
+    <color name="logo_white">#FFFFFF</color>
+    <color name="logo_yellow">#FFD84A</color>
 </resources>

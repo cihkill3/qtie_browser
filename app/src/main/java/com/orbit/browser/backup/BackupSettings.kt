@@ -98,6 +98,8 @@ object BackupSettings {
             "gestures", "gestureVisible", "gestureHaptics", "videoSeek", "videoRateGesture", "soundAfterTouch", "pieLeft", "pieRight", "pieZoneVisible",
             // 고급 설정 (W30)
             "shieldDiag", "dsNoAutoplay", "dsLowQuality", "dsLazyImages", "dsNoPrefetch", "dsSaveData",
+            // W31
+            "popupBlock", "httpsFirst", "dlAsk",
         )) put(k, bool)
         put("pieZoneStart", SettingType.IntRange(25..75))
         put("pieZoneEnd", SettingType.IntRange(25..75))
@@ -106,6 +108,8 @@ object BackupSettings {
         put("gestureStart", SettingType.IntRange(0..1))
         put("gestureSens", SettingType.IntRange(0..2))
         put("videoSeekExclude", SettingType.StrList(com.orbit.browser.protect.ProtectHosts.MAX, 260) { com.orbit.browser.protect.ProtectHosts.normalize(it) == it })
+        put("httpAllow", SettingType.StrList(com.orbit.browser.protect.ProtectHosts.MAX, 260) { com.orbit.browser.protect.ProtectHosts.normalize(it) == it })
+        put("popupAllow", SettingType.StrList(com.orbit.browser.protect.ProtectHosts.MAX, 260) { com.orbit.browser.protect.ProtectHosts.normalize(it) == it })
         put("theme", SettingType.IntRange(0..2))
         put("liveTabLimit", SettingType.IntRange(1..8))
         put(SettingsKeys.TOP_SIZE, SettingType.IntRange(0..3))

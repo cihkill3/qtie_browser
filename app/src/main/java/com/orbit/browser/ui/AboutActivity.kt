@@ -28,6 +28,16 @@ class AboutActivity : AppCompatActivity() {
         binding.aboutContactValue.text = getString(R.string.about_contact_url).removePrefix("https://")
         binding.aboutSource.setOnClickListener { open(getString(R.string.about_source_url)) }
         binding.aboutContact.setOnClickListener { open(getString(R.string.about_contact_url)) }
+        // 설정 > 오픈소스 라이선스 (W31): 라이선스 절이 보이게 내려서 연다.
+        if (intent.getBooleanExtra(EXTRA_LICENSES, false)) {
+            binding.aboutLicensesHeader.post {
+                (binding.aboutContent.parent as? androidx.core.widget.NestedScrollView)?.scrollTo(0, binding.aboutLicensesHeader.top)
+            }
+        }
+    }
+
+    companion object {
+        const val EXTRA_LICENSES = "licenses"
     }
 
     /** 주소를 이 앱의 새 탭으로 연다. */

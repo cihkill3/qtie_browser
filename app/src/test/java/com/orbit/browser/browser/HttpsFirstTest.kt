@@ -1,0 +1,50 @@
+package com.orbit.browser.browser
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class HttpsFirstTest {
+    @Test fun publicHttpSitesAreUpgraded() {
+        assertTrue(HttpsFirst.eligible("http://example.com/"))
+        assertTrue(HttpsFirst.eligible("http://www.example.co.kr/a?b=1#c"))
+        assertTrue(HttpsFirst.eligible("HTTP://Example.com:80/x"))
+        assertEquals("https://example.com/a?b=1#c", HttpsFirst.upgrade("http://example.com/a?b=1#c"))
+        assertEquals("https://example.com/x", HttpsFirst.upgrade("http://example.com:80/x"))
+        assertEquals("https://example.com", HttpsFirst.upgrade("http://example.com"))
+    }
+
+    @Test fun privateAndExplicitPortAddressesAreLeftAlone() {
+        for (u in listOf(
+            "https://example.com/", "http://localhost/", "http://router/", "http://192.168.0.1/", "http://10.0.2.2:19876/p/1",
+            "http://example.com:8080/", "http://[::1]/", "http://nas.local/", "http://printer.lan/", "http://user@example.com/",
+            "ftp://example.com/", "about:blank", "",
+        )) assertFalse(u, HttpsFirst.eligible(u))
+    }
+
+    @Test fun hostIsLowercasedWithoutPort() {
+        assertEquals("example.com", HttpsFirst.hostOf("http://Example.COM:80/a"))
+        assertEquals("example.com", HttpsFirst.hostOf("https://u:p@example.com./"))
+        assertEquals("", HttpsFirst.hostOf("about:blank"))
+    }
+
+    @Test fun sitesTheUserAllowedAreNotUpgraded() {
+        HttpsFirst.resetSession()
+        assertEquals("https://example.com/a", HttpsFirst.target("http://example.com/a") { false })
+        assertNull(HttpsFirst.target("http://example.com/a") { it == "example.com" })
+        assertNull(HttpsFirst.target("http://10.0.2.2:19876/a") { false })
+        HttpsFirst.allowSession("example.com")
+        assertNull(HttpsFirst.target("http://example.com/b") { false })
+        HttpsFirst.resetSession()
+        assertEquals("https://example.com/b", HttpsFirst.target("http://example.com/b") { false })
+    }
+
+    @Test fun warningPageEscapesTextAndCarriesNonce() {
+        val h = HttpsFirst.warningHtml("<t>", "b & c", "http://example.com/?q=<x>", "Back", "Go", "N-1", false)
+        assertTrue(h.contains("&lt;t&gt;") && h.contains("b &amp; c") && h.contains("q=&lt;x&gt;"))
+        assertTrue(h.contains("https://httpsfirst.invalid/continue?n=N-1") && h.contains("https://httpsfirst.invalid/back"))
+        assertFalse(h.contains("<t>"))
+    }
+}
