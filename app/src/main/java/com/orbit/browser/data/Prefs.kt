@@ -499,12 +499,61 @@ class Prefs(context: Context) {
         get() = sp.getInt(KEY_VIDEO_SEEK_SENS, 1).coerceIn(0, 2)
         set(v) = sp.edit { putInt(KEY_VIDEO_SEEK_SENS, v.coerceIn(0, 2)) }
 
-    /** 개발자용 고급 설정 메뉴를 보일지 (W29). 앱 정보에서 버전을 10번 누르면 켜지고, 그 메뉴 안에서 끈다. 백업 제외. */
-    var devOptions: Boolean
-        get() = sp.getBoolean("dev_options", false)
-        set(v) = sp.edit { putBoolean("dev_options", v) }
+    // ---------------------------------------------------------------- 고급 설정 (W30, 명세 8.1)
 
-    /** 영상 탐색 곡선 튜닝(개발자용 고급 설정에서만 고친다, 백업 제외). 범위 밖은 잘라 낸다. */
+    /** 고급 설정 항목이 값을 두는 저장 키 (W30). "기본값으로"는 이 키를 지운다. */
+    object AdvKey {
+        const val LIVE_TABS = "live_tabs"
+        const val TURBO_PACK = "turbo_pack"
+        const val TURBO_CONTENT_VIS = "turbo_content_vis"
+        const val TURBO_NO_ANIM = "turbo_no_anim"
+        const val TURBO_LIB_CACHE = "turbo_lib_cache"
+        const val GENERIC_COSMETIC = "generic_cosmetic"
+        const val SHIELD_DIAG = "shield_diag"
+        const val VIDEO_SEEK_SENS = "video_seek_sens"
+        val SEEK_TUNING = listOf("seek_g_min", "seek_v1", "seek_v2", "seek_g_max_cap")
+        const val DS_NO_AUTOPLAY = "ds_no_autoplay"
+        const val DS_LOW_QUALITY = "ds_low_quality"
+        const val DS_LAZY_IMAGES = "ds_lazy_images"
+        const val DS_NO_PREFETCH = "ds_no_prefetch"
+        const val DS_SAVE_DATA = "ds_save_data"
+        const val JAVASCRIPT = "javascript"
+    }
+
+    /** 고급 설정에 들어갈 때의 경고를 다시 보이지 않는다. 백업 제외. */
+    var advWarnSkip: Boolean
+        get() = sp.getBoolean(KEY_ADV_WARN_SKIP, false)
+        set(v) = sp.edit { putBoolean(KEY_ADV_WARN_SKIP, v) }
+
+    /** 보호 패널에 진단 줄(이 페이지의 scriptlet, 내 규칙 줄 수)을 보인다. 기본 끔 (W30 전에는 늘 보였다). */
+    var shieldDiag: Boolean
+        get() = sp.getBoolean(AdvKey.SHIELD_DIAG, false)
+        set(v) = sp.edit { putBoolean(AdvKey.SHIELD_DIAG, v) }
+
+    /** 데이터 절약 (명세 5.22). 모두 기본 끔. 동작은 browser/DataSaver. */
+    var dsNoAutoplay: Boolean
+        get() = sp.getBoolean(AdvKey.DS_NO_AUTOPLAY, false)
+        set(v) = sp.edit { putBoolean(AdvKey.DS_NO_AUTOPLAY, v) }
+    var dsLowQuality: Boolean
+        get() = sp.getBoolean(AdvKey.DS_LOW_QUALITY, false)
+        set(v) = sp.edit { putBoolean(AdvKey.DS_LOW_QUALITY, v) }
+    var dsLazyImages: Boolean
+        get() = sp.getBoolean(AdvKey.DS_LAZY_IMAGES, false)
+        set(v) = sp.edit { putBoolean(AdvKey.DS_LAZY_IMAGES, v) }
+    var dsNoPrefetch: Boolean
+        get() = sp.getBoolean(AdvKey.DS_NO_PREFETCH, false)
+        set(v) = sp.edit { putBoolean(AdvKey.DS_NO_PREFETCH, v) }
+    var dsSaveData: Boolean
+        get() = sp.getBoolean(AdvKey.DS_SAVE_DATA, false)
+        set(v) = sp.edit { putBoolean(AdvKey.DS_SAVE_DATA, v) }
+
+    /** 저장한 값을 지워 코드의 기본값으로 되돌린다 (고급 설정의 "기본값으로"·"이 묶음 초기화"·"전체 초기화"). */
+    fun resetToDefault(keys: Collection<String>) {
+        if (keys.isEmpty()) return
+        sp.edit { for (k in keys) remove(k) }
+    }
+
+    /** 영상 탐색 곡선 튜닝(고급 설정에서만 고친다, 백업 제외). 범위 밖은 잘라 낸다. */
     var seekGMin: Float
         get() = sp.getFloat("seek_g_min", 0.05f).coerceIn(0.01f, 0.5f)
         set(v) = sp.edit { putFloat("seek_g_min", v) }
@@ -519,7 +568,7 @@ class Prefs(context: Context) {
         set(v) = sp.edit { putFloat("seek_g_max_cap", v) }
     val seekParams: com.orbit.browser.media.SeekCurve.Params
         get() = com.orbit.browser.media.SeekCurve.Params(seekGMin.toDouble(), seekV1.toDouble(), seekV2.toDouble(), seekGMaxCap.toDouble()).clamped()
-    fun resetSeekTuning() = sp.edit { remove("seek_g_min"); remove("seek_v1"); remove("seek_v2"); remove("seek_g_max_cap") }
+    fun resetSeekTuning() = resetToDefault(AdvKey.SEEK_TUNING)
 
     /** 영상 스와이프를 쓰지 않을 사이트(하위 도메인 포함). */
     /** 전체화면 영상 두 손가락 위아래로 재생 속도(명세 5.17, D-32). 기본 켬. */
@@ -750,6 +799,9 @@ class Prefs(context: Context) {
             "Startpage" to "https://www.startpage.com/sp/search?query=%s",
             "Yandex" to "https://yandex.com.tr/search/?text=%s"
         )
+
+        private const val KEY_ADV_WARN_SKIP = "adv_warn_skip"
+
 
         private const val KEY_SEARCH = "search_engine"
         private const val KEY_SEARCH_SUGGESTIONS = "search_suggestions"

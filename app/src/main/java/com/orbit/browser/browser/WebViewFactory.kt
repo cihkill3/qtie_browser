@@ -123,6 +123,7 @@ object WebViewFactory {
         com.orbit.browser.media.VideoOrientation.attach(web)
         com.orbit.browser.media.VideoSeek.apply(web, prefs)
         SpaReload.apply(web, prefs)
+        DataSaver.apply(web, prefs)
         // POST·blob 다운로드를 페이지 안에서 받아 넘기는 통로 (W20-1)
         com.orbit.browser.browser.download.PageDownloads.attach(web)
         // 링크·이미지 길게 누르기 메뉴 (W17-LPMENU)

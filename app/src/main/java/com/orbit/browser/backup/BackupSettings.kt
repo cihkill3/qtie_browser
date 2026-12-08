@@ -96,6 +96,8 @@ object BackupSettings {
             "restoreTabs", "showTabStrip", "showBottomBar", "bottomBarFixed", "topAutoHide", "backClosesTab",
             "showMostVisited", "largeTouchTargets", "forceZoom", "pullToRefresh", "swipeTabs", "pieControl",
             "gestures", "gestureVisible", "gestureHaptics", "videoSeek", "videoRateGesture", "soundAfterTouch", "pieLeft", "pieRight", "pieZoneVisible",
+            // 고급 설정 (W30)
+            "shieldDiag", "dsNoAutoplay", "dsLowQuality", "dsLazyImages", "dsNoPrefetch", "dsSaveData",
         )) put(k, bool)
         put("pieZoneStart", SettingType.IntRange(25..75))
         put("pieZoneEnd", SettingType.IntRange(25..75))

@@ -39,16 +39,19 @@ class MenuSheet(private val context: Context) {
     fun show(items: List<Item>, onPick: (Int) -> Unit) {
         val dialog = BottomSheetDialog(context)
         val density = context.resources.displayMetrics.density
+        // W30: 항목이 한 화면에 다 들어가게 줄 높이와 위아래 여백을 화면 높이에 맞춰 줄인다
+        val sz = sizes(items, windowHeight() - (8 * density).toInt(), (40 * density).toInt(), (22 * density).toInt())
 
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(0, (12 * density).toInt(), 0, (16 * density).toInt())
+            if (sz.compact) setPadding(0, (8 * density).toInt(), 0, (6 * density).toInt())
+            else setPadding(0, (12 * density).toInt(), 0, (16 * density).toInt())
         }
 
         val dragHandle = View(context).apply {
             layoutParams = LinearLayout.LayoutParams((32 * density).toInt(), (4 * density).toInt()).apply {
-                bottomMargin = (8 * density).toInt()
+                bottomMargin = ((if (sz.compact) 4 else 8) * density).toInt()
             }
             background = ContextCompat.getDrawable(context, R.drawable.bg_sheet_drag_handle)
         }
@@ -58,7 +61,7 @@ class MenuSheet(private val context: Context) {
             layoutManager = LinearLayoutManager(context)
             setHasFixedSize(true)
         }
-        list.adapter = Adapter(items) { id ->
+        list.adapter = Adapter(items, sz) { id ->
             dialog.dismiss()
             onPick(id)
         }
@@ -91,7 +94,16 @@ class MenuSheet(private val context: Context) {
             clipToPadding = false
         }
         lateinit var popup: android.widget.PopupWindow
-        list.adapter = Adapter(items) { id ->
+        // Düğmenin altından pencerenin görünür altına kadar olan yer.
+        val frame = android.graphics.Rect()
+        anchor.getWindowVisibleDisplayFrame(frame)
+        val loc = IntArray(2)
+        anchor.getLocationOnScreen(loc)
+        val available = frame.bottom - (loc[1] + anchor.height) - margin
+        // W30: 버튼 아래 남은 높이에 다 들어가게 줄 높이와 위아래 여백을 줄인다
+        val sz = sizes(items, available, margin * 2, margin)
+        if (sz.compact) list.setPadding(0, margin / 2, 0, margin / 2)
+        list.adapter = Adapter(items, sz) { id ->
             popup.dismiss()
             onPick(id)
         }
@@ -99,13 +111,6 @@ class MenuSheet(private val context: Context) {
             View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         )
-
-        // Düğmenin altından pencerenin görünür altına kadar olan yer.
-        val frame = android.graphics.Rect()
-        anchor.getWindowVisibleDisplayFrame(frame)
-        val loc = IntArray(2)
-        anchor.getLocationOnScreen(loc)
-        val available = frame.bottom - (loc[1] + anchor.height) - margin
         val height = minOf(list.measuredHeight, available.coerceAtLeast(margin * 12))
 
         popup = android.widget.PopupWindow(list, width, height, true).apply {
@@ -131,8 +136,51 @@ class MenuSheet(private val context: Context) {
         if (anchor != null) showAsDropdown(anchor, items, onPick) else show(items, onPick)
     }
 
+    /** 줄 높이(px), 구분선 위아래 여백(px), 여백을 줄인 배치인가. */
+    private class Sizes(val row: Int, val dividerMargin: Int, val compact: Boolean)
+
+    /**
+     * 항목이 [available] 높이에 다 들어가는 줄 높이를 고른다 (W30). 넉넉하면 전과 같은 48dp.
+     * 모자라면 줄 높이와 구분선 여백을 줄인다. 아이콘(24dp)과 지금 글자 크기의 한 줄이 들어가는 높이 아래로는
+     * 줄이지 않는다 — 그래도 넘치면(아주 작은 화면, 큰 글자) 목록이 전처럼 스크롤된다.
+     * [roomy]/[tight]: 목록 밖에서 쓰는 높이(시트의 손잡이·위아래 여백).
+     */
+    private fun sizes(items: List<Item>, available: Int, roomy: Int, tight: Int): Sizes {
+        val dm = context.resources.displayMetrics
+        val d = dm.density
+        val max = (ROW_DP * d).toInt()
+        val line = (1 * d).toInt().coerceAtLeast(1)
+        val n = items.size.coerceAtLeast(1)
+        val dividers = items.withIndex().count { (i, it) -> i > 0 && it.dividerAbove }
+        val wide = (4 * d).toInt()
+        if (n * max + dividers * (line + 2 * wide) + roomy <= available) return Sizes(max, wide, false)
+        val paint = android.text.TextPaint().apply {
+            textSize = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, LABEL_SP, dm)
+        }
+        val fm = paint.fontMetricsInt
+        val min = maxOf((ROW_MIN_DP * d).toInt(), fm.descent - fm.ascent + (4 * d).toInt())
+        val narrow = (2 * d).toInt()
+        val row = ((available - tight - dividers * (line + 2 * narrow)) / n).coerceIn(min, max)
+        return Sizes(row, narrow, true)
+    }
+
+    /** 시스템 바를 뺀 창 높이. */
+    private fun windowHeight(): Int {
+        val decor = (context as? android.app.Activity)?.window?.decorView
+        if (decor != null) {
+            val frame = android.graphics.Rect()
+            decor.getWindowVisibleDisplayFrame(frame)
+            if (frame.height() > 0) return frame.height()
+        }
+        return context.resources.displayMetrics.heightPixels
+    }
+
     companion object {
         private const val MENU_WIDTH_DP = 280
+        private const val ROW_DP = 48
+        private const val ROW_MIN_DP = 26
+        /** item_menu.xml 의 글자 크기 */
+        private const val LABEL_SP = 15f
 
         /** 묶음의 첫 명령: 그 위에 구분선을 긋는다 (순서는 5.9 그대로). */
         private val GROUP_STARTS = setOf(
@@ -152,11 +200,19 @@ class MenuSheet(private val context: Context) {
 
     private class Adapter(
         val items: List<Item>,
+        val sz: Sizes,
         val onPick: (Int) -> Unit
     ) : RecyclerView.Adapter<Holder>() {
 
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-            Holder(ItemMenuBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
+            val b = ItemMenuBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+            b.menuRow.layoutParams = b.menuRow.layoutParams.apply { height = sz.row }
+            (b.menuDivider.layoutParams as ViewGroup.MarginLayoutParams).apply {
+                topMargin = sz.dividerMargin
+                bottomMargin = sz.dividerMargin
+            }
+            return Holder(b)
+        }
 
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val item = items[position]

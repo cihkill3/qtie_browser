@@ -108,6 +108,13 @@ class PrefsBackupPort(context: Context, private val prefs: Prefs) : BackupSettin
             S("videoSeekSens", { it.videoSeekSens }, { p, v -> (v as? Number)?.let { p.videoSeekSens = it.toInt() } }),
             S("videoRateGesture", { it.videoRateGesture }, { p, v -> (v as? Boolean)?.let { p.videoRateGesture = it } }),
             S("soundAfterTouch", { it.soundAfterTouch }, { p, v -> (v as? Boolean)?.let { p.soundAfterTouch = it } }),
+            // 고급 설정 (W30)
+            S("shieldDiag", { it.shieldDiag }, { p, v -> (v as? Boolean)?.let { p.shieldDiag = it } }),
+            S("dsNoAutoplay", { it.dsNoAutoplay }, { p, v -> (v as? Boolean)?.let { p.dsNoAutoplay = it } }),
+            S("dsLowQuality", { it.dsLowQuality }, { p, v -> (v as? Boolean)?.let { p.dsLowQuality = it } }),
+            S("dsLazyImages", { it.dsLazyImages }, { p, v -> (v as? Boolean)?.let { p.dsLazyImages = it } }),
+            S("dsNoPrefetch", { it.dsNoPrefetch }, { p, v -> (v as? Boolean)?.let { p.dsNoPrefetch = it } }),
+            S("dsSaveData", { it.dsSaveData }, { p, v -> (v as? Boolean)?.let { p.dsSaveData = it } }),
             S("gestureStart", { it.gestureStart }, { p, v -> (v as? Number)?.let { p.gestureStart = it.toInt() } }),
             S("gestureSens", { it.gestureSens }, { p, v -> (v as? Number)?.let { p.gestureSens = it.toInt() } }),
             S("videoSeekExclude", { it.videoSeekExclude }, { p, v -> strings(v)?.let { p.videoSeekExclude = com.orbit.browser.protect.ProtectHosts.parse(it.joinToString("\n")) } }),

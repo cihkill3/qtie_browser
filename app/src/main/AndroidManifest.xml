@@ -27,6 +27,12 @@
         android:largeHeap="false"
         tools:targetApi="31">
 
+        <!-- Android 시스템 WebView가 이 앱의 사용 통계·진단 데이터를 Google에 올리지 않게 한다 (W30, 사용자 결정).
+             기기에서 사용·진단 데이터 공유를 켜 두었더라도 이 앱의 것은 올라가지 않는다. -->
+        <meta-data
+            android:name="android.webkit.WebView.MetricsOptOut"
+            android:value="true" />
+
         <activity
             android:name=".ui.MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|density|uiMode"

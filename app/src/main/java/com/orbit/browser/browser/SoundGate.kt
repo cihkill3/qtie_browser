@@ -70,7 +70,8 @@ class SoundGate {
         }
 
         private fun apply(web: WebView, prefs: Prefs, allow: Boolean) {
-            val need = !(allow && prefs.soundAfterTouch)
+            // 데이터 절약의 "자동 재생 막기"를 켜면 누른 사이트라도 풀어 주지 않는다 (W30)
+            val need = !(allow && prefs.soundAfterTouch) || prefs.dsNoAutoplay
             val s = web.settings
             if (s.mediaPlaybackRequiresUserGesture != need) s.mediaPlaybackRequiresUserGesture = need
         }

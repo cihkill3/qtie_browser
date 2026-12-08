@@ -37,8 +37,8 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var prefs: Prefs
     private lateinit var adblock: AdblockService
 
-    /** 개발자용 고급 설정 화면으로 열렸는가 (W29). 같은 Activity가 항목만 바꿔 그린다. */
-    private var devMode = false
+    /** 고급 설정 화면으로 열렸는가 (W30, 그 전의 개발자용 고급 설정 W29). 같은 Activity가 항목만 바꿔 그린다. */
+    private var advMode = false
 
     private val exportLauncher = registerForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
@@ -61,23 +61,15 @@ class SettingsActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         binding.toolbar.setNavigationOnClickListener { finish() }
         binding.settingsContainer.limitContentWidth()
-        devMode = intent.getBooleanExtra(EXTRA_DEV, false)
-        if (devMode) supportActionBar?.setTitle(R.string.dev_title)
+        advMode = intent.getBooleanExtra(EXTRA_ADVANCED, false)
+        if (advMode) supportActionBar?.setTitle(R.string.adv_title)
 
         build()
     }
 
-    /** 마지막으로 그릴 때 개발자 메뉴 줄이 있었는가. 앱 정보·개발자 화면에서 돌아왔을 때 달라졌으면 다시 그린다. */
-    private var builtWithDev = false
-
-    override fun onResume() {
-        super.onResume()
-        if (!devMode && builtWithDev != prefs.devOptions) build()
-    }
-
     companion object {
-        /** true면 개발자용 고급 설정 화면으로 연다 (W29). */
-        const val EXTRA_DEV = "dev"
+        /** true면 고급 설정 화면으로 연다 (W30). */
+        const val EXTRA_ADVANCED = "advanced"
     }
 
     private fun setupSystemBars() {
@@ -90,8 +82,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun build() {
         val c = binding.settingsContainer
         c.removeAllViews()
-        if (devMode) { buildDev(); return }
-        builtWithDev = prefs.devOptions
+        if (advMode) { buildAdvanced(); return }
 
         header(R.string.settings_general)
         action(getString(R.string.search_engine), currentSearchName()) { chooseSearchEngine() }
@@ -175,29 +166,13 @@ class SettingsActivity : AppCompatActivity() {
             getString(R.string.pref_cosmetic), getString(R.string.pref_cosmetic_sum),
             prefs.cosmeticFiltering
         ) { prefs.cosmeticFiltering = it }
-        switch(
-            getString(R.string.pref_generic_cosmetic),
-            getString(R.string.pref_generic_cosmetic_sum),
-            prefs.genericCosmetic
-        ) { prefs.genericCosmetic = it }
         // 필터 상세(상태·출처·라이선스·갱신·사용자 목록)는 ADB2의 필터 화면에서
         action(getString(R.string.pref_filter_lists), listSummary()) {
             startActivity(android.content.Intent(this, com.orbit.browser.ui.filters.FiltersActivity::class.java))
         }
         action(getString(R.string.pref_update_lists), updateSummary()) { updateLists() }
-        action(
-            getString(R.string.pref_custom_rules),
-            getString(R.string.pref_custom_rules_sum)
-        ) { editCustomRules() }
-        action(
-            getString(R.string.pref_custom_urls),
-            customUrlsSummary()
-        ) { editCustomFilterUrls() }
 
         header(R.string.settings_privacy)
-        switch(getString(R.string.pref_js), null, prefs.javaScriptEnabled) {
-            prefs.javaScriptEnabled = it
-        }
         switch(getString(R.string.pref_3p_cookies), null, prefs.blockThirdPartyCookies) {
             prefs.blockThirdPartyCookies = it
         }
@@ -228,22 +203,6 @@ class SettingsActivity : AppCompatActivity() {
             getString(R.string.pref_turbo_gpu), getString(R.string.pref_turbo_gpu_sum),
             prefs.gpuEase
         ) { prefs.gpuEase = it }
-        warning(getString(R.string.pref_turbo_warning))
-        val turboRows = mutableListOf<RowSettingBinding>()
-        turboRows += switch(
-            getString(R.string.pref_turbo_content_vis), null, prefs.turboContentVis
-        ) { prefs.turboContentVis = it }
-        turboRows += switch(
-            getString(R.string.pref_turbo_no_anim), null, prefs.turboNoAnim
-        ) { prefs.turboNoAnim = it }
-        turboRows += switch(
-            getString(R.string.pref_turbo_lib_cache), null, prefs.turboLibCache
-        ) { prefs.turboLibCache = it }
-        switch(getString(R.string.pref_turbo), null, prefs.turboPack) {
-            prefs.turboPack = it
-            turboRows.forEach { r -> r.root.visibility = if (it) View.VISIBLE else View.GONE }
-        }
-        if (!prefs.turboPack) turboRows.forEach { r -> r.root.visibility = View.GONE }
         action(
             getString(R.string.pref_site_exceptions), getString(R.string.pref_site_exceptions_sum)
         ) { chooseSiteExceptions() }
@@ -252,12 +211,6 @@ class SettingsActivity : AppCompatActivity() {
         action(getString(R.string.pref_theme), themeName()) { chooseTheme() }
         switch(getString(R.string.pref_force_dark), null, prefs.forceDarkWeb) {
             prefs.forceDarkWeb = it
-        }
-        action(getString(R.string.pref_reset_shortcuts), getString(R.string.pref_reset_shortcuts_sum)) {
-            // Izgarayı elle düzenlerken çıkmaza girilmesin: kaldırılan
-            // kısayollar buradan geri gelir.
-            prefs.resetHomeShortcuts()
-            Toast.makeText(this, R.string.shortcuts_reset_done, Toast.LENGTH_SHORT).show()
         }
 
         header(R.string.a11y_group)
@@ -289,38 +242,9 @@ class SettingsActivity : AppCompatActivity() {
             prefs.videoSeek = it
             build()
         }
-        if (prefs.videoSeek) {
-            val sens = arrayOf(R.string.video_seek_sens_0, R.string.video_seek_sens_1, R.string.video_seek_sens_2).map { getString(it) }
-            action(getString(R.string.video_seek_sens), sens[prefs.videoSeekSens]) {
-                AlertDialog.Builder(this)
-                    .setTitle(R.string.video_seek_sens)
-                    .setSingleChoiceItems(sens.toTypedArray(), prefs.videoSeekSens) { d, i -> prefs.videoSeekSens = i; d.dismiss(); build() }
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show()
-            }
-        }
         switch(getString(R.string.video_rate_title), getString(R.string.video_rate_sum), prefs.videoRateGesture) {
             prefs.videoRateGesture = it
             build()
-        }
-        if (prefs.videoSeek || prefs.videoRateGesture) {
-            val ex = prefs.videoSeekExclude
-            action(getString(R.string.video_seek_exclude), ex.take(3).joinToString(", ") + if (ex.size > 3) " …" else "") {
-                val input = EditText(this).apply {
-                    hint = getString(R.string.video_seek_exclude_hint)
-                    minLines = 3
-                    setText(com.orbit.browser.protect.ProtectHosts.toText(prefs.videoSeekExclude))
-                }
-                AlertDialog.Builder(this)
-                    .setTitle(R.string.video_seek_exclude)
-                    .setView(pad(input))
-                    .setPositiveButton(R.string.save) { _, _ ->
-                        prefs.videoSeekExclude = com.orbit.browser.protect.ProtectHosts.parse(input.text.toString())
-                        build()
-                    }
-                    .setNegativeButton(R.string.cancel, null)
-                    .show()
-            }
         }
         switch(getString(R.string.sound_after_touch_title), getString(R.string.sound_after_touch_sum), prefs.soundAfterTouch) {
             prefs.soundAfterTouch = it
@@ -341,37 +265,164 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
+        // 고급 설정 (W30): 늘 보인다. 들어갈 때 경고를 한 번 띄운다(다시 보지 않기 가능).
+        // 여기로 옮긴 것: 메모리에 유지할 탭 수, 터보 팩, 일반 요소 숨김 필터, 사용자 규칙·필터 주소, 영상 스와이프 속도·끌 사이트,
+        // JavaScript, 홈 바로가기 초기화, 마지막 충돌 기록.
+        header(R.string.adv_title)
+        action(getString(R.string.adv_title), getString(R.string.adv_entry_sum)) { openAdvanced() }
+
         header(R.string.settings_about)
         // 사용법 안내 다시 보기 (W26)
         action(getString(R.string.guide_again), getString(R.string.guide_again_sum)) { GuideDialog.show(this) }
         action(getString(R.string.pref_about_orbit), getString(R.string.pref_about_orbit_sum, com.orbit.browser.BuildConfig.VERSION_NAME)) {
             startActivity(android.content.Intent(this, AboutActivity::class.java))
         }
-        // 개발자용 고급 설정 (W29): 앱 정보에서 버전을 10번 눌러 켠 뒤에만 보인다.
-        if (prefs.devOptions) {
-            action(getString(R.string.dev_title), getString(R.string.dev_entry_sum)) {
-                startActivity(android.content.Intent(this, SettingsActivity::class.java).putExtra(EXTRA_DEV, true))
-            }
-        }
-        // 마지막 충돌 기록 (W11): 있을 때만 보인다. 실기기 크래시를 adb 없이 공유
-        com.orbit.browser.util.CrashLog.read(this)?.let { log ->
-            val first = log.lineSequence().firstOrNull().orEmpty().removePrefix("=== ")
-            action(getString(R.string.pref_crash_log), first) { showCrashLog(log) }
-        }
 
         // Motor durumu, en altta bilgi satırı olarak.
         action(getString(R.string.app_name), engineSummary(), null)
     }
 
-    /** 개발자용 고급 설정 (W29). 일반 사용자에게는 필요 없는 항목만 둔다. */
-    private fun buildDev() {
-        header(R.string.dev_title)
-        switch(getString(R.string.dev_show), getString(R.string.dev_show_sum), true) {
-            prefs.devOptions = false
-            finish()
-        }
+    // ------------------------------------------------------------------ 고급 설정 (W30, 명세 8.1)
 
-        header(R.string.dev_group_video)
+    /** 고급 설정에 들어간다. 경고를 한 번 보이고, "다시 보지 않기"를 고르면 다음부터 바로 연다. */
+    private fun openAdvanced() {
+        val go = { startActivity(android.content.Intent(this, SettingsActivity::class.java).putExtra(EXTRA_ADVANCED, true)) }
+        if (prefs.advWarnSkip) { go(); return }
+        val skip = android.widget.CheckBox(this).apply { setText(R.string.adv_warn_skip) }
+        val msg = android.widget.TextView(this).apply {
+            setText(R.string.adv_warn_msg)
+            textSize = 15f
+            setPadding(0, 0, 0, (12 * resources.displayMetrics.density).toInt())
+        }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(msg)
+            addView(skip)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.adv_title)
+            .setView(pad(box))
+            .setPositiveButton(R.string.adv_warn_continue) { _, _ ->
+                if (skip.isChecked) prefs.advWarnSkip = true
+                go()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    /** 지금 그리는 묶음의 저장 키와 화면 전체의 저장 키. "이 묶음 초기화"·"전체 초기화"가 지운다. */
+    private val advGroupKeys = mutableListOf<String>()
+    private val advAllKeys = mutableListOf<String>()
+
+    private fun track(vararg keys: String) { advGroupKeys += keys; advAllKeys += keys }
+
+    /** 이 줄을 길게 누르면 기본값([defaultText])으로 되돌린다. 묶음·전체 초기화 대상에도 넣는다. */
+    private fun RowSettingBinding.resettable(defaultText: String, vararg keys: String): RowSettingBinding {
+        track(*keys)
+        val title = rowTitle.text.toString()
+        root.setOnLongClickListener {
+            AlertDialog.Builder(this@SettingsActivity)
+                .setTitle(title)
+                .setMessage(getString(R.string.adv_reset_item_msg, defaultText))
+                .setPositiveButton(R.string.adv_reset_item) { _, _ -> resetKeys(keys.toList()) }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+            true
+        }
+        return this
+    }
+
+    private fun resetKeys(keys: List<String>) {
+        prefs.resetToDefault(keys)
+        toast(getString(R.string.adv_reset_done))
+        build()
+    }
+
+    /** 묶음 끝의 "이 묶음 초기화". 되돌릴 설정이 없는 묶음에는 넣지 않는다. */
+    private fun groupReset(nameRes: Int) {
+        val keys = advGroupKeys.toList()
+        advGroupKeys.clear()
+        if (keys.isEmpty()) return
+        action(getString(R.string.adv_reset_group), null) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.adv_reset_group)
+                .setMessage(getString(R.string.adv_reset_group_q, getString(nameRes)))
+                .setPositiveButton(R.string.adv_reset_item) { _, _ -> resetKeys(keys) }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        }
+    }
+
+    /**
+     * 고급 설정 (W30). 묶음: 성능·메모리 / 광고 차단·필터 / 영상 / 데이터 절약 / 개인정보·진단 / 문제 해결.
+     * 직접 적는 목록(사용자 규칙, 사용자 필터 주소, 영상 제스처 끌 사이트)은 초기화 대상이 아니다: 편집 창에서 지운다.
+     */
+    private fun buildAdvanced() {
+        advGroupKeys.clear(); advAllKeys.clear()
+        val on = getString(R.string.adv_on)
+        val off = getString(R.string.adv_off)
+        note(getString(R.string.adv_hint))
+
+        header(R.string.adv_group_perf)
+        action(getString(R.string.pref_live_tabs), "${prefs.liveTabLimit} · ${getString(R.string.pref_live_tabs_sum)}") {
+            chooseLiveTabs()
+        }.resettable(Prefs.DEFAULT_LIVE_TABS.toString(), Prefs.AdvKey.LIVE_TABS)
+        warning(getString(R.string.pref_turbo_warning))
+        switch(getString(R.string.pref_turbo), null, prefs.turboPack) {
+            prefs.turboPack = it
+            build()
+        }.resettable(off, Prefs.AdvKey.TURBO_PACK)
+        if (prefs.turboPack) {
+            switch(getString(R.string.pref_turbo_content_vis), null, prefs.turboContentVis) { prefs.turboContentVis = it }
+                .resettable(on, Prefs.AdvKey.TURBO_CONTENT_VIS)
+            switch(getString(R.string.pref_turbo_no_anim), null, prefs.turboNoAnim) { prefs.turboNoAnim = it }
+                .resettable(on, Prefs.AdvKey.TURBO_NO_ANIM)
+            switch(getString(R.string.pref_turbo_lib_cache), null, prefs.turboLibCache) { prefs.turboLibCache = it }
+                .resettable(on, Prefs.AdvKey.TURBO_LIB_CACHE)
+        } else {
+            // 가려져 있어도 묶음·전체 초기화에는 들어간다
+            track(Prefs.AdvKey.TURBO_CONTENT_VIS, Prefs.AdvKey.TURBO_NO_ANIM, Prefs.AdvKey.TURBO_LIB_CACHE)
+        }
+        groupReset(R.string.adv_group_perf)
+
+        header(R.string.adv_group_filter)
+        switch(
+            getString(R.string.pref_generic_cosmetic), getString(R.string.pref_generic_cosmetic_sum),
+            prefs.genericCosmetic
+        ) { prefs.genericCosmetic = it }.resettable(on, Prefs.AdvKey.GENERIC_COSMETIC)
+        action(getString(R.string.pref_custom_rules), getString(R.string.pref_custom_rules_sum)) { editCustomRules() }
+        action(getString(R.string.pref_custom_urls), customUrlsSummary()) { editCustomFilterUrls() }
+        switch(
+            getString(R.string.adv_shield_diag), getString(R.string.adv_shield_diag_sum), prefs.shieldDiag
+        ) { prefs.shieldDiag = it }.resettable(off, Prefs.AdvKey.SHIELD_DIAG)
+        groupReset(R.string.adv_group_filter)
+
+        header(R.string.adv_group_video)
+        val sens = arrayOf(R.string.video_seek_sens_0, R.string.video_seek_sens_1, R.string.video_seek_sens_2).map { getString(it) }
+        action(getString(R.string.video_seek_sens), sens[prefs.videoSeekSens]) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.video_seek_sens)
+                .setSingleChoiceItems(sens.toTypedArray(), prefs.videoSeekSens) { d, i -> prefs.videoSeekSens = i; d.dismiss(); build() }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }.resettable(sens[1], Prefs.AdvKey.VIDEO_SEEK_SENS)
+        val ex = prefs.videoSeekExclude
+        action(getString(R.string.video_seek_exclude), ex.take(3).joinToString(", ") + if (ex.size > 3) " …" else "") {
+            val input = EditText(this).apply {
+                hint = getString(R.string.video_seek_exclude_hint)
+                minLines = 3
+                setText(com.orbit.browser.protect.ProtectHosts.toText(prefs.videoSeekExclude))
+            }
+            AlertDialog.Builder(this)
+                .setTitle(R.string.video_seek_exclude)
+                .setView(pad(input))
+                .setPositiveButton(R.string.save) { _, _ ->
+                    prefs.videoSeekExclude = com.orbit.browser.protect.ProtectHosts.parse(input.text.toString())
+                    build()
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        }
         // 영상 탐색 곡선 튜닝: 휴대폰에서 값을 바로 고쳐 본다(백업 제외).
         action(getString(R.string.seektune_title),
             "g_min ${prefs.seekGMin}, v1 ${prefs.seekV1.toInt()}, v2 ${prefs.seekV2.toInt()}, g_max cap ${prefs.seekGMaxCap}") {
@@ -399,24 +450,63 @@ class SettingsActivity : AppCompatActivity() {
                 .setNeutralButton(R.string.seektune_reset) { _, _ -> prefs.resetSeekTuning(); build() }
                 .setNegativeButton(R.string.cancel, null)
                 .show()
-        }
+        }.resettable("g_min 0.05, v1 150, v2 1500, g_max cap 3", *Prefs.AdvKey.SEEK_TUNING.toTypedArray())
+        groupReset(R.string.adv_group_video)
 
-        header(R.string.dev_group_webview)
+        header(R.string.adv_group_data)
+        switch(getString(R.string.ds_no_autoplay), getString(R.string.ds_no_autoplay_sum), prefs.dsNoAutoplay) {
+            prefs.dsNoAutoplay = it
+        }.resettable(off, Prefs.AdvKey.DS_NO_AUTOPLAY)
+        switch(getString(R.string.ds_low_quality), getString(R.string.ds_low_quality_sum), prefs.dsLowQuality) {
+            prefs.dsLowQuality = it
+        }.resettable(off, Prefs.AdvKey.DS_LOW_QUALITY)
+        switch(getString(R.string.ds_lazy_images), getString(R.string.ds_lazy_images_sum), prefs.dsLazyImages) {
+            prefs.dsLazyImages = it
+        }.resettable(off, Prefs.AdvKey.DS_LAZY_IMAGES)
+        switch(getString(R.string.ds_no_prefetch), getString(R.string.ds_no_prefetch_sum), prefs.dsNoPrefetch) {
+            prefs.dsNoPrefetch = it
+        }.resettable(off, Prefs.AdvKey.DS_NO_PREFETCH)
+        switch(getString(R.string.ds_save_data), getString(R.string.ds_save_data_sum), prefs.dsSaveData) {
+            prefs.dsSaveData = it
+        }.resettable(off, Prefs.AdvKey.DS_SAVE_DATA)
+        groupReset(R.string.adv_group_data)
+
+        header(R.string.adv_group_privacy)
+        switch(getString(R.string.pref_js), getString(R.string.adv_js_sum), prefs.javaScriptEnabled) {
+            prefs.javaScriptEnabled = it
+        }.resettable(on, Prefs.AdvKey.JAVASCRIPT)
         val wv = try { android.webkit.WebView.getCurrentWebViewPackage() } catch (e: Exception) { null }
         action(getString(R.string.dev_webview_version), wv?.let { "${it.packageName} ${it.versionName}" } ?: "-", null)
-        // 진단 데이터 전송은 WebView(시스템 구성요소)가 기기 설정에 따라 한다. 앱이 실행 중에 바꿀 수 있는 값이 아니라
-        // (manifest의 MetricsOptOut은 빌드 때 정해진다) 상태를 알려 주고 기기 설정으로 보낸다.
-        action(getString(R.string.dev_webview_diag), getString(R.string.dev_webview_diag_sum)) { openUsageDiagnostics() }
-    }
+        // 진단 데이터: manifest의 android.webkit.WebView.MetricsOptOut=true 로 이 앱에서는 늘 꺼져 있다 (W30 사용자 결정).
+        // 실행 중에 바꿀 수 있는 값이 아니라 정보로만 보인다.
+        action(getString(R.string.dev_webview_diag), getString(R.string.adv_webview_diag_off), null)
+        groupReset(R.string.adv_group_privacy)
 
-    private fun openUsageDiagnostics() {
-        val tries = listOf(
-            android.content.Intent().setClassName("com.google.android.gms", "com.google.android.gms.usagereporting.settings.UsageReportingActivity"),
-            android.content.Intent(android.provider.Settings.ACTION_PRIVACY_SETTINGS),
-            android.content.Intent(android.provider.Settings.ACTION_SETTINGS),
-        )
-        for (i in tries) {
-            try { startActivity(i); return } catch (e: Exception) { /* 다음 것 */ }
+        header(R.string.adv_group_trouble)
+        // 마지막 충돌 기록 (W11): 실기기 크래시를 adb 없이 공유. 없으면 없다고 적는다.
+        val crash = com.orbit.browser.util.CrashLog.read(this)
+        if (crash != null) {
+            val first = crash.lineSequence().firstOrNull().orEmpty().removePrefix("=== ")
+            action(getString(R.string.pref_crash_log), first) { showCrashLog(crash) }
+        } else {
+            action(getString(R.string.pref_crash_log), getString(R.string.adv_crash_none), null)
+        }
+        action(getString(R.string.pref_reset_shortcuts), getString(R.string.pref_reset_shortcuts_sum)) {
+            // 로컬 페이지를 손으로 고치다 막히지 않게: 지운 바로가기가 여기서 돌아온다.
+            prefs.resetHomeShortcuts()
+            Toast.makeText(this, R.string.shortcuts_reset_done, Toast.LENGTH_SHORT).show()
+        }
+        advGroupKeys.clear()
+
+        header(R.string.adv_group_reset)
+        val all = advAllKeys.toList()
+        action(getString(R.string.adv_reset_all), getString(R.string.adv_reset_all_sum)) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.adv_reset_all)
+                .setMessage(R.string.adv_reset_all_q)
+                .setPositiveButton(R.string.adv_reset_item) { _, _ -> resetKeys(all) }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
         }
     }
 
@@ -469,6 +559,18 @@ class SettingsActivity : AppCompatActivity() {
         }
         binding.settingsContainer.addView(r.root)
         return r
+    }
+
+    /** 화면 맨 위의 설명 줄 (머리글 모양, 보통 글자색). */
+    private fun note(text: String) {
+        val tv = LayoutInflater.from(this)
+            .inflate(R.layout.row_header, binding.settingsContainer, false) as android.widget.TextView
+        tv.text = text
+        tv.background = null
+        tv.isAllCaps = false
+        tv.textSize = 13f
+        tv.setTextColor(com.google.android.material.color.MaterialColors.getColor(tv, com.google.android.material.R.attr.colorOnSurfaceVariant))
+        binding.settingsContainer.addView(tv)
     }
 
     private fun warning(text: String) {

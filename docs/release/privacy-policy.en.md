@@ -1,6 +1,6 @@
 # QTie Browser Privacy Policy
 
-Effective date: 2026-12-04
+Effective date: 2026-12-08
 
 QTie Browser ("the app") is a browser that shows web pages using Android System WebView. This document explains what information the app handles and where it is sent.
 
@@ -24,7 +24,7 @@ The following stays in the app's storage and is not sent to the developer.
 | Download list | File name, source address and time of downloaded files | Remove from the download list |
 | Video positions | Per-address playback positions used to continue a video after a page is reloaded (ignored after 7 days) | Turn "Restore open tabs" off or clear app data |
 | Settings, filter subscriptions, your rules, per-site settings | Values you chose | Change them in settings, or clear app data |
-| Crash report | Error details, app version, Android version and device model from an abnormal exit. Kept in one file on the device and **never sent automatically** | Settings > About > Last crash report > Delete |
+| Crash report | Error details, app version, Android version and device model from an abnormal exit. Kept in one file on the device and **never sent automatically** | Settings > Advanced settings > Last crash report > Delete |
 
 Pages opened in private tabs are not written to history, the restored tab list, the site icon store or the video position file. Files downloaded in a private tab remain on the device.
 
@@ -46,8 +46,6 @@ Clearing the app's data in Android settings, or uninstalling the app, removes al
 | Search image | When you choose "Search image" in the long-press menu | Google Lens, Bing or Yandex, depending on your search engine | The address of the image | Do not use the menu item |
 
 The app does not send addresses to any icon service to obtain site icons. Ad and tracker blocking decisions are made on the device, and blocked addresses are not sent anywhere.
-
-Android System WebView may send its own diagnostic data to Google if you have agreed to share usage and diagnostics data on your device. This is the behaviour of an Android system component; the app and the developer do not receive that data. You can turn it off in the usage and diagnostics section of the device settings.
 
 ## 4. When data goes to other apps or services
 
@@ -77,7 +75,7 @@ The app is not directed at children and collects personal information from no on
 
 The developer holds no information about you, so there is nothing to request deletion of. Information on your device can be deleted by you as described in section 2.
 
-Contact: <https://github.com/cihkill3/qtie-browser/issues> (developer: cihkill)
+Contact: <https://github.com/cihkill3/qtie_browser/issues> (developer: cihkill)
 
 The issue tracker above is public. Please do not post personal information there.
 

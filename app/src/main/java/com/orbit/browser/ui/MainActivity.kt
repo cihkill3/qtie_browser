@@ -672,6 +672,7 @@ class MainActivity : AppCompatActivity(),
                 WebViewFactory.applyA11y(it, prefs)
                 com.orbit.browser.media.VideoSeek.apply(it, prefs)
                 com.orbit.browser.browser.SpaReload.apply(it, prefs)
+                com.orbit.browser.browser.DataSaver.apply(it, prefs)
             }
         }
         if (tabs.current?.isHome == true) binding.homeView.refresh(db)
@@ -1613,7 +1614,8 @@ class MainActivity : AppCompatActivity(),
     /** 방패 시트의 진단 줄 (W12): 규칙이 실제로 들어갔는지 사용자가 볼 수 있게. */
     private fun shieldDiagnostics(tab: Tab): String? {
         val url = tab.displayUrl()
-        if (!UrlUtils.isHttp(url) || !prefs.adBlockEnabled) return null
+        // W30: 고급 설정의 "보호 패널에 진단 줄 표시"를 켰을 때만
+        if (!prefs.shieldDiag || !UrlUtils.isHttp(url) || !prefs.adBlockEnabled) return null
         val src = runCatching { adblock.engine.scriptlets(url) }.getOrDefault("")
         val calls = com.orbit.browser.adblock.ScriptletInfo.summary(src)
         val userLines = prefs.customRules.lineSequence().map { it.trim() }

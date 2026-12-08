@@ -387,8 +387,11 @@ class TabManager(
 
     private var pausedInBackground = false
 
-    fun extraHeaders(): Map<String, String> =
-        if (prefs.doNotTrack) mapOf("DNT" to "1", "Sec-GPC" to "1") else emptyMap()
+    fun extraHeaders(): Map<String, String> {
+        val dnt = if (prefs.doNotTrack) mapOf("DNT" to "1", "Sec-GPC" to "1") else emptyMap()
+        // 데이터 절약의 Save-Data (W30): 앱이 직접 여는 요청에만 붙는다
+        return dnt + DataSaver.headers(prefs)
+    }
 
     /** 시크릿 분리 실패로 탭을 열 수 없을 때 (MainActivity가 닫고 알림). */
     var onIncognitoUnavailable: ((Tab) -> Unit)? = null
