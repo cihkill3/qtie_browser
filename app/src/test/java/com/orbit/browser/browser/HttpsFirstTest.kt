@@ -57,4 +57,21 @@ class HttpsFirstTest {
         assertEquals("https://notneverssl.example/", HttpsFirst.target("http://notneverssl.example/") { false })
         HttpsFirst.resetSession()
     }
+
+    /** W35 리뷰: 경고 화면을 기다리는 동안 열리기 시작한 문서가 "다른 곳"인지. */
+    @Test fun pendingWarningIsDroppedOnlyForOtherPages() {
+        val failed = listOf("https://example.com/a", "https://www.example.com/a")
+        // 실패한 주소 자신(그 오류 화면이 뜨는 것)과 WebView의 오류 문서는 다른 곳이 아니다
+        assertFalse(HttpsFirst.leftForElsewhere("https://example.com/a", failed))
+        assertFalse(HttpsFirst.leftForElsewhere("https://www.example.com/a/", failed))
+        assertFalse(HttpsFirst.leftForElsewhere("https://example.com/a#top", failed))
+        assertFalse(HttpsFirst.leftForElsewhere("chrome-error://chromewebdata/", failed))
+        assertFalse(HttpsFirst.leftForElsewhere("data:text/html,chromewebdata", failed))
+        // 그 밖의 문서가 열리기 시작하면 기다리던 경고 화면을 버린다
+        assertTrue(HttpsFirst.leftForElsewhere("https://example.com/b", failed))
+        assertTrue(HttpsFirst.leftForElsewhere("https://other.example/", failed))
+        assertTrue(HttpsFirst.leftForElsewhere("about:blank", failed))
+        assertTrue(HttpsFirst.leftForElsewhere("https://example.com/a", emptyList()))
+        assertEquals(1500L, HttpsFirst.WARN_FALLBACK_MS)
+    }
 }

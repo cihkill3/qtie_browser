@@ -22,6 +22,10 @@ import java.io.File
 object SiteData {
     private const val TAG = "OrbitSiteData"
 
+    /** 쿠키 저장 파일에서 읽는 것. 크기는 이름+값의 길이: 값이 NULL인 줄이 있어도 합이 NULL이 되지 않게 0으로 센다 (W35 리뷰). */
+    internal const val COOKIE_SQL = "SELECT host_key, name, path, is_secure, " +
+        "coalesce(length(name), 0) + coalesce(length(value), 0) + coalesce(length(encrypted_value), 0) FROM cookies"
+
     class Cookie(val hostKey: String, val name: String, val path: String, val secure: Boolean, val bytes: Long)
 
     class Site(val site: String) {
@@ -85,7 +89,7 @@ object SiteData {
             src.copyTo(tmp, overwrite = true)
             val out = ArrayList<Cookie>()
             SQLiteDatabase.openDatabase(tmp.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
-                db.rawQuery("SELECT host_key, name, path, is_secure, length(name) + length(value) + length(encrypted_value) FROM cookies", null).use { c ->
+                db.rawQuery(COOKIE_SQL, null).use { c ->
                     while (c.moveToNext()) {
                         out.add(Cookie(c.getString(0).orEmpty(), c.getString(1).orEmpty(), c.getString(2) ?: "/", c.getInt(3) != 0, c.getLong(4)))
                     }
@@ -123,18 +127,27 @@ object SiteData {
      * 한 사이트의 쿠키와 저장소를 지운다. 메인 스레드에서 부르고, [then]도 메인 스레드에서 불린다.
      * 아는 쿠키는 같은 이름·경로·도메인으로 만료시키고, 저장소는 origin마다 지운다.
      * WebView가 지원하면(DELETE_BROWSING_DATA) 그 사이트의 나머지(localStorage, HTTP 캐시)도 지운다.
+     * 쿠키 만료가 끝난 것을 확인하고 저장 파일에 쓴 뒤에 [then]을 부른다([CookieClear], W35 리뷰): 바로 목록을 다시 읽어도 지운 쿠키가 보이지 않는다.
      */
     fun delete(site: Site, then: () -> Unit) {
-        val cm = CookieManager.getInstance()
-        for (c in site.cookies) {
+        CookieClear.set(CookieManager.getInstance(), expiring(site.cookies)) { deleteStorage(site, then) }
+    }
+
+    /** [cookies]를 만료시키는 (주소, Set-Cookie 값). 같은 이름·경로·도메인으로 넣어야 덮어쓴다. */
+    internal fun expiring(cookies: List<Cookie>): List<Pair<String, String>> {
+        val out = ArrayList<Pair<String, String>>()
+        for (c in cookies) {
             val host = c.hostKey.trimStart('.')
             if (host.isEmpty() || c.name.isEmpty()) continue
             val domain = if (c.hostKey.startsWith(".")) "; Domain=${c.hostKey}" else ""
             // https 주소로 넣으면 Secure 쿠키도 덮어쓸 수 있다
-            cm.setCookie("https://$host${c.path}", "${c.name}=; Max-Age=0; Path=${c.path}$domain" + if (c.secure) "; Secure" else "")
-            if (!c.secure) cm.setCookie("http://$host${c.path}", "${c.name}=; Max-Age=0; Path=${c.path}$domain")
+            out.add("https://$host${c.path}" to "${c.name}=; Max-Age=0; Path=${c.path}$domain" + if (c.secure) "; Secure" else "")
+            if (!c.secure) out.add("http://$host${c.path}" to "${c.name}=; Max-Age=0; Path=${c.path}$domain")
         }
-        try { cm.flush() } catch (_: Throwable) { }
+        return out
+    }
+
+    private fun deleteStorage(site: Site, then: () -> Unit) {
         val ws = WebStorage.getInstance()
         for (o in site.origins) try { ws.deleteOrigin(o) } catch (_: Throwable) { }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DELETE_BROWSING_DATA)) {
@@ -148,10 +161,31 @@ object SiteData {
         then()
     }
 
-    /** 모든 사이트의 쿠키와 저장소. 방문 기록·캐시 파일은 건드리지 않는다. */
+    /**
+     * 모든 사이트의 쿠키와 저장소. 방문 기록은 건드리지 않는다.
+     * 쿠키 지우기가 끝나 저장 파일에 쓰고, 저장소 지우기도 끝난 뒤에 [then]을 메인 스레드에서 부른다 (W35 리뷰):
+     * 기다리지 않고 목록을 다시 읽으면 방금 지운 사이트가 남아 보인다. 저장소 쪽 끝남 알림은 WebView가 지원할 때
+     * (DELETE_BROWSING_DATA — 사이트가 남긴 것 전부, HTTP 캐시 포함)만 있다. 알림이 없어도 [ALL_TIMEOUT_MS] 뒤에는 넘어간다.
+     */
     fun deleteAll(then: () -> Unit) {
-        CookieManager.getInstance().apply { removeAllCookies(null); flush() }
-        WebStorage.getInstance().deleteAllData()
-        then()
+        val main = Handler(Looper.getMainLooper())
+        val once = Once(then)
+        val both = Countdown(2) { once.fire() }
+        val ws = WebStorage.getInstance()
+        try { ws.deleteAllData() } catch (_: Throwable) { }
+        var waiting = false
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DELETE_BROWSING_DATA)) {
+            try {
+                WebStorageCompat.deleteBrowsingData(ws) { main.post { both.tick() } }
+                waiting = true
+            } catch (t: Throwable) {
+                Log.w(TAG, "전체 데이터 삭제 API 실패: ${t.message}")
+            }
+        }
+        if (!waiting) both.tick()
+        CookieClear.all(CookieManager.getInstance()) { both.tick() }
+        main.postDelayed({ once.fire() }, ALL_TIMEOUT_MS)
     }
+
+    private const val ALL_TIMEOUT_MS = 5000L
 }

@@ -106,8 +106,8 @@
     <string name="pref_turbo_lib_cache">CDN 라이브러리 로컬 캐시</string>
     <string name="pref_turbo_gpu">GPU 부담 줄이기</string>
     <string name="pref_turbo_gpu_sum">그림자, 필터, 고정 배경을 끕니다</string>
-    <string name="pref_site_exceptions">사이트 예외</string>
-    <string name="pref_site_exceptions_sum">사이트별 최적화 설정</string>
+    <string name="pref_site_exceptions">사이트별 성능 설정</string>
+    <string name="pref_site_exceptions_sum">사이트마다 최적화, 페이지 안 이동 새로 불러오기 등을 따로 정합니다</string>
     <string name="no_exceptions">아직 예외가 없습니다</string>
     <string name="add_site">사이트 추가</string>
     <string name="reset">초기화</string>
@@ -355,7 +355,7 @@
     <string name="set_most_visited">자주 방문한 사이트</string>
     <string name="set_most_visited_sum">로컬 페이지에 표시합니다</string>
     <string name="set_backup_export">백업 내보내기</string>
-    <string name="set_backup_export_sum">설정, 북마크, 로컬 페이지 항목을 파일로 저장합니다</string>
+    <string name="set_backup_export_sum">설정, 북마크, 로컬 페이지 항목을 파일로 저장합니다. 저장 위치에서 드라이브 폴더도 고를 수 있습니다</string>
     <string name="set_backup_import">백업 가져오기</string>
     <string name="set_backup_import_sum">백업 파일에서 복원합니다</string>
     <string name="set_backup_export_done">백업을 저장했습니다</string>

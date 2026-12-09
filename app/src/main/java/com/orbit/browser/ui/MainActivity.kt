@@ -142,9 +142,31 @@ class MainActivity : AppCompatActivity(),
         val log = { s: String -> android.util.Log.i(DebugHook.TAG, "$k $s") }
         return when (k) {
             "pref" -> DebugHook.setPref(prefs, v)
+            // 자동 백업 사본 (W35, AutoBackupMirror): refresh = 지금 맞춤, forget = 복원 직후 상태 흉내(북마크·로컬 페이지 항목을 비우고
+            // "이 설치가 썼다" 표시를 지움 — 다음 실행에서 사본을 가져와야 한다)
+            "mirror" -> {
+                val m = com.orbit.browser.backup.AutoBackupMirror
+                db.runIo({
+                    try {
+                        when (v) {
+                            "refresh" -> m.refresh(applicationContext, prefs, db)
+                            "forget" -> {
+                                db.bookmarkStore.replaceAll(emptyList()); db.localItemStore.replaceAll(emptyList())
+                                prefs.mirrorOwned = false
+                                "forgot"
+                            }
+                            "disown" -> { prefs.mirrorOwned = false; "disowned" }
+                            else -> "exists=" + m.file(applicationContext).isFile
+                        }
+                    } catch (t: Throwable) { "err " + t.javaClass.simpleName + " " + t.message }
+                }) { s -> log(s) }
+                null
+            }
             // W34 시험: 데이터 요금이 붙는 연결인 것처럼(1) / 아닌 것처럼(0) / 실제 상태로(빈 값)
             "dsmetered" -> { com.orbit.browser.browser.DataSaver.debugMetered = when (v) { "1" -> true; "0" -> false; else -> null }; "metered=" + com.orbit.browser.browser.DataSaver.meteredNow() }
             // W31 시험: "앞부분|바꿀 앞부분" (비우면 해제). 이번 실행의 http 허용도 지운다
+            // W35 시험: 오류 화면 바꿔 넣기를 끄고 마지막 수단(새로 열기)만 그 시간(ms) 뒤에. 0이면 해제
+            "hffallback" -> { com.orbit.browser.browser.HttpsFirstNav.debugFallbackOnlyMs = v.toLongOrNull() ?: 0L; "ok" }
             "hfmap" -> {
                 com.orbit.browser.browser.HttpsFirst.debugMap = if (v.contains('|')) v.substringBefore('|') to v.substringAfter('|') else null
                 com.orbit.browser.browser.HttpsFirst.resetSession(); "ok"
@@ -458,6 +480,11 @@ class MainActivity : AppCompatActivity(),
         o.put("fsRotate", fsRotate.debug())
         o.put("dsActive", com.orbit.browser.browser.DataSaver.active(prefs))
         o.put("dsMetered", com.orbit.browser.browser.DataSaver.meteredNow())
+        o.put("mirror", com.orbit.browser.backup.AutoBackupMirror.file(applicationContext).let { f ->
+            org.json.JSONObject().put("exists", f.isFile).put("size", if (f.isFile) f.length() else 0L).put("owned", prefs.mirrorOwned)
+                .put("bookmarks", try { db.bookmarkStore.all().size } catch (t: Throwable) { -1 })
+                .put("local", try { db.localItemStore.all().size } catch (t: Throwable) { -1 })
+        })
         o.put("historyCount", try { db.readableDatabase.rawQuery("SELECT COUNT(*) FROM history", null).use { c -> if (c.moveToFirst()) c.getInt(0) else -1 } } catch (t: Throwable) { -1 })
         o.put("downloadCount", try { Downloads.store(this).list().size } catch (t: Throwable) { -1 })
         // W17: 길게 누르기 메뉴 시험용
@@ -1108,6 +1135,7 @@ class MainActivity : AppCompatActivity(),
             // 뒤쪽 항목이 로컬 페이지의 빈 문서(about:blank)면 로컬 페이지 화면으로 보인다 (W5)
             val list = web.copyBackForwardList()
             val prev = list.getItemAtIndex(list.currentIndex - 1)?.url
+            com.orbit.browser.browser.HttpsFirstNav.cancelPending(tab)   // 기다리던 경고 화면이 앞 페이지를 덮지 않게 (W35 리뷰)
             web.goBack()
             if (prev == "about:blank") {
                 tab.isHome = true
@@ -1973,7 +2001,7 @@ class MainActivity : AppCompatActivity(),
         when (c) {
             Command.BACK -> return navigateBack()
             Command.FORWARD -> {
-                if (web?.canGoForward() == true) web.goForward()
+                if (web?.canGoForward() == true) { tab?.let { com.orbit.browser.browser.HttpsFirstNav.cancelPending(it) }; web.goForward() }
                 else tab?.let { t -> HistorySync.virtualForward(t).takeIf { it >= 0 }?.let { goVirtual(t, it) } } ?: return false
             }
             Command.FAST_BACK -> {
@@ -1982,6 +2010,7 @@ class MainActivity : AppCompatActivity(),
                 var steps = 0
                 while (steps < 3 && w.canGoBackOrForward(-(steps + 1))) steps++
                 if (steps == 0) return false
+                tab?.let { com.orbit.browser.browser.HttpsFirstNav.cancelPending(it) }
                 w.goBackOrForward(-steps)
             }
             Command.NEW_TAB -> openNewTab(incognito = false)

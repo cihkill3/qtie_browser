@@ -16,4 +16,7 @@
     <string name="video_rate_sum">In a full-screen video, swipe up or down with two fingers to change the speed. Tap with two fingers for 1x.</string>
     <!-- W33: fullscreen rotate button -->
     <string name="fs_rotate">Rotate screen</string>
+    <string name="video_zoom_title">Two-finger video zoom</string>
+    <string name="video_zoom_sum">In a full-screen video, pinch to zoom. While zoomed, drag with two fingers to move the picture.</string>
+    <string name="video_zoom_label">Zoom %1$s</string>
 </resources>

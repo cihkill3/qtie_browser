@@ -91,10 +91,7 @@ object IncognitoProfiles {
         if (!supported) return
         try {
             val profile = ProfileStore.getInstance().getProfile(name) ?: return
-            profile.cookieManager.apply {
-                removeAllCookies(null)
-                flush()
-            }
+            com.orbit.browser.data.CookieClear.all(profile.cookieManager)   // 끝난 뒤에 저장 파일에 쓴다 (W35 리뷰)
             profile.webStorage.deleteAllData()
             profile.geolocationPermissions.clearAll()
         } catch (t: Throwable) {

@@ -33,6 +33,19 @@ class OrbitApp : Application() {
             if (packageName != process) WebView.setDataDirectorySuffix(process)
         }
 
+        // Android 자동 백업 사본 (W35, 명세 9.4): 다른 설치에서 되돌려진 북마크·로컬 페이지 항목을 첫 실행 때 한 번 넣고,
+        // 앱이 가려질 때마다 사본을 지금 내용으로 맞춘다. 주 프로세스에서만.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || packageName == getProcessName()) {
+            if (com.orbit.browser.backup.AutoBackupMirror.needsRestore(this, prefs)) {
+                try { com.orbit.browser.backup.AutoBackupMirror.restoreIfNeeded(this, prefs, BrowserDb.get(this)) } catch (_: Throwable) {}
+            }
+            com.orbit.browser.util.AppVisibility.addOnHidden {
+                Thread {
+                    try { com.orbit.browser.backup.AutoBackupMirror.refresh(this@OrbitApp, prefs, BrowserDb.get(this@OrbitApp)) } catch (_: Throwable) {}
+                }.start()
+            }
+        }
+
         // Açılış hızını katlamak için WebView sağlayıcısını, SharedPreferences önbelleğini
         // ve SQLite veritabanı bağlantısını uygulama açıldığı an arka planda paralel ısıt.
         // MainActivity açıldığında 0 ms I/O gecikmesi oluşur.

@@ -381,7 +381,7 @@ class OrbitWebViewClient(
             if (error.errorCode == ERROR_HOST_LOOKUP || d.contains("ERR_NAME_NOT_RESOLVED") || d.contains("ERR_INTERNET_DISCONNECTED")) {
                 HttpsFirstNav.cancel(tab)
             } else {
-                HttpsFirstNav.fail(tab, view, errorShown = true)
+                HttpsFirstNav.fail(tab, view, errorShown = true, failedUrl = request.url?.toString())
                 return
             }
         }
@@ -421,6 +421,8 @@ class OrbitWebViewClient(
         if (request.isForMainFrame) {
             if (scheme == "https" && uri.host == HttpsFirst.ACTION_HOST && uri.path != HttpsFirst.WARN_PATH) { httpsFirstAction(view, uri); return true }
             val s = uri.toString()
+            // 경고 화면을 기다리는 사이에 페이지가 다른 곳으로 간다 (W35 리뷰): 기다리던 것을 버린다. 경고 화면 자신(오류 화면에서 바꿔 넣는 이동)은 뺀다
+            if (tab.httpsWarnPending != null && !(scheme == "https" && uri.host == HttpsFirst.ACTION_HOST)) HttpsFirstNav.cancelPending(tab)
             val t = tab.httpsTry
             if (scheme == "http") {
                 if (t != null && request.isRedirect && HttpsFirst.hostOf(s) == HttpsFirst.hostOf(t.httpUrl)) {
@@ -468,7 +470,8 @@ class OrbitWebViewClient(
 
     override fun onPageStarted(view: WebView, url0: String, favicon: Bitmap?) {
         val url = shownUrl(url0)
-        if (url !== url0) tab.httpsWarnPending = null   // 경고 화면이 열리기 시작했다
+        // 경고 화면이 열리기 시작했으면 기다리던 것은 끝났다. 다른 페이지가 열리기 시작했으면 기다리던 경고 화면을 버린다 (W35 리뷰)
+        if (url !== url0) HttpsFirstNav.cancelPending(tab) else HttpsFirstNav.onPageStarted(tab, url0)
         // "about:blank" başlangıç ekranının taşıyıcısıdır, gerçek gezinme değil.
         if (url != BLANK) tab.isHome = false
         // Taban rengi belgeye göre: başlangıç ekranında tema zemini, gerçek

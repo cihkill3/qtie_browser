@@ -8,8 +8,8 @@
     android:orientation="horizontal"
     android:paddingStart="@dimen/screen_margin"
     android:paddingEnd="16dp"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp">
+    android:paddingTop="7dp"
+    android:paddingBottom="7dp">
 
     <!-- 첫 화면의 분류 줄에서만 보인다 (W31) -->
     <ImageView

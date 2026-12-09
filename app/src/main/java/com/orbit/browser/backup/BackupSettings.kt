@@ -95,7 +95,7 @@ object BackupSettings {
             "blockImages", "optimizations", "turboPack", "turboContentVis", "turboNoAnim", "turboLibCache", "gpuEase",
             "restoreTabs", "showTabStrip", "showBottomBar", "bottomBarFixed", "topAutoHide", "backClosesTab",
             "showMostVisited", "largeTouchTargets", "forceZoom", "pullToRefresh", "swipeTabs", "pieControl",
-            "gestures", "gestureVisible", "gestureHaptics", "videoSeek", "videoRateGesture", "soundAfterTouch", "pieLeft", "pieRight", "pieZoneVisible",
+            "gestures", "gestureVisible", "gestureHaptics", "videoSeek", "videoRateGesture", "videoZoom", "soundAfterTouch", "pieLeft", "pieRight", "pieZoneVisible",
             // 고급 설정 (W30)
             "shieldDiag", "dsNoAutoplay", "dsLowQuality", "dsLazyImages", "dsNoPrefetch", "dsSaveData",
             // W31

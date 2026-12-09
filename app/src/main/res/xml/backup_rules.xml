@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 설정(orbit.xml)만 백업한다. 기록·탭 세션(orbit_session.xml, DB)과 필터 엔진·목록은 포함하지 않는다
-     (include가 하나뿐이라 나머지는 자동으로 빠진다. 예전 exclude 줄은 lint FullBackupContent 오류라 지움).
+<!-- 설정(orbit.xml)과 북마크·로컬 페이지 항목 사본(files/autobackup/library.json, W35)만 백업한다.
+     방문 기록·탭 세션(orbit_session.xml, DB)·쿠키와 필터 엔진·목록은 포함하지 않는다
+     (include에 없는 것은 자동으로 빠진다. 예전 exclude 줄은 lint FullBackupContent 오류라 지움).
      보호 연결의 상위 프록시 주소·직접 넣은 DNS 주소·사이트 목록은 orbit_private.xml에 두어 여기 들지 않는다 (W27). -->
 <full-backup-content>
     <include domain="sharedpref" path="orbit.xml" />
+    <include domain="file" path="autobackup/library.json" />
 </full-backup-content>

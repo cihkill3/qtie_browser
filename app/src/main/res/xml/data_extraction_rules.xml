@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 설정(orbit.xml)만 클라우드 백업·기기 이전에 포함한다. 기록·탭 세션·DB·필터는 include 밖이라 빠진다.
+<!-- 설정(orbit.xml)과 북마크·로컬 페이지 항목 사본(files/autobackup/library.json, W35)만 클라우드 백업·기기 이전에 포함한다.
+     방문 기록·탭 세션·DB(orbit.db)·쿠키·필터는 include 밖이라 빠진다.
      보호 연결의 상위 프록시 주소·직접 넣은 DNS 주소·사이트 목록은 orbit_private.xml에 두어 여기 들지 않는다 (W27). -->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="sharedpref" path="orbit.xml" />
+        <include domain="file" path="autobackup/library.json" />
     </cloud-backup>
     <device-transfer>
         <include domain="sharedpref" path="orbit.xml" />
+        <include domain="file" path="autobackup/library.json" />
     </device-transfer>
 </data-extraction-rules>

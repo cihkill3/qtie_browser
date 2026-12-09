@@ -26,7 +26,7 @@
     <string name="set_most_visited">Most visited sites</string>
     <string name="set_most_visited_sum">Show them on the local page</string>
     <string name="set_backup_export">Export backup</string>
-    <string name="set_backup_export_sum">Save settings, bookmarks and local page items to a file</string>
+    <string name="set_backup_export_sum">Save settings, bookmarks and local page items to a file. You can also pick a Drive folder as the location</string>
     <string name="set_backup_import">Import backup</string>
     <string name="set_backup_import_sum">Restore from a backup file</string>
     <string name="set_backup_export_done">Backup saved</string>
@@ -62,28 +62,25 @@
     <string name="seektune_reset">Reset to defaults</string>
     <!-- W31: settings home (categories) -->
     <string name="set_cat_general">General</string>
-    <string name="set_cat_general_sum">Home page, search engine, tabs, local page, downloads, Language</string>
-    <string name="set_cat_screen">Screen and bars</string>
-    <string name="set_cat_screen_sum">Theme, tab strip, top and bottom bars, buttons</string>
-    <string name="set_cat_a11y">Text and accessibility</string>
-    <string name="set_cat_a11y_sum">Text size, minimum font size, zoom</string>
+    <string name="set_cat_general_sum">Home page, search engine, downloads, tabs, local page, Language</string>
+    <string name="set_cat_screen">Screen</string>
+    <string name="set_cat_screen_sum">Theme, forced dark mode, text size, zoom</string>
+    <string name="set_sub_a11y">Text and accessibility</string>
     
     
-    <string name="set_cat_gesture">Gestures and video</string>
+    <string name="set_cat_gesture">Gestures and video swipes</string>
     <string name="set_cat_gesture_sum">Pull to refresh, pie, draw gestures, video seeking</string>
-    <string name="set_cat_protect">Ad blocking and protection</string>
-    <string name="set_cat_protect_sum">Ads and trackers, filter lists, pop-ups, protected connection</string>
-    <string name="set_cat_privacy">Privacy and backup</string>
-    <string name="set_cat_privacy_sum">HTTPS first, cookies, history, clear browsing data, backup</string>
-    <string name="set_sub_bars">Top and bottom bars</string>
-    <string name="set_sub_sites">Per site</string>
+    <string name="set_cat_protect">Ad blocking</string>
+    <string name="set_cat_protect_sum">Ads and trackers, element hiding, filter lists, pop-ups</string>
+    <string name="set_cat_privacy">Privacy and protected connection</string>
+    <string name="set_cat_privacy_sum">HTTPS first, cookies, history, clear browsing data, protected connection</string>
     <string name="set_default_browser">Set as default browser</string>
     <string name="set_default_browser_yes">This is your default browser</string>
     <string name="set_default_browser_no">Open links from other apps with this app</string>
     
     <string name="set_protect_list">On for listed sites</string>
     <string name="set_protect_all">On for all sites</string>
-    <string name="shield_open_settings">Ad blocking and protection settings</string>
+    <string name="shield_open_settings">Ad blocking settings</string>
     <!-- W31: pop-ups -->
     <string name="popup_block">Block pop-ups</string>
     <string name="popup_block_sum">Stops new windows that open without you tapping</string>
@@ -107,7 +104,6 @@
     <string name="dl_set_dir_failed">This folder cannot be used</string>
     <string name="dl_set_ask">Ask before downloading</string>
     <string name="dl_set_ask_sum">When off, downloads start without a confirmation</string>
-    <string name="set_sub_backup">Backup</string>
     <!-- W31: site permissions and data -->
     <string name="set_sites">Site permissions and data</string>
     <string name="set_sites_sum">Data stored by each site, permission status</string>
@@ -135,7 +131,19 @@
     <string name="sites_delete_all_q">Delete the cookies and storage of all sites? Browsing history is kept.</string>
     <string name="sites_deleted">Deleted</string>
     <!-- W34 -->
-    <string name="set_sub_tabs_local">Tabs and local page</string>
+    <string name="set_sub_tabs">Tabs</string>
+    <string name="set_sub_local">Local page</string>
+    <string name="set_cat_bars">Bars and buttons</string>
+    <string name="set_cat_bars_sum">Tab strip, top and bottom bar size and visibility, bar buttons</string>
+    <string name="set_cat_backup">Backup</string>
+    <string name="set_sub_protect">Connection protection</string>
+    <string name="set_backup_send">Send backup</string>
+    <string name="set_backup_send_sum">Create a backup now and send it to another app such as mail, a messenger or Drive</string>
+    <string name="set_backup_send_action">Send</string>
+    <string name="set_backup_auto">Android auto backup</string>
+    <string name="set_backup_auto_what">Settings, bookmarks, local page items</string>
+    <string name="set_backup_auto_sum">Included in your Google account backup and in device-to-device transfer when Android backup is on. History, open tabs and cookies are not included. You can turn it off in the backup settings of the device</string>
+    <string name="set_cat_backup_sum">Export, send, import, auto backup</string>
     <!-- W34: clear browsing data (pick items) -->
     <string name="clr_delete">Delete</string>
     <string name="clr_range">Time range</string>
@@ -155,7 +163,7 @@
     <string name="clr_tabs">Open tabs</string>
     <string name="clr_tabs_sum">Closes all tabs and leaves one local page tab</string>
     <string name="clr_site">Site settings</string>
-    <string name="clr_site_sum">Pop-up allowed sites, sites opened over HTTP, ad blocking exceptions, per-site optimization settings</string>
+    <string name="clr_site_sum">Pop-up allowed sites, sites opened over HTTP, ad blocking exceptions, per-site performance settings</string>
     <string name="clr_done">Deleted: %1$s</string>
     <string name="clr_exit_title">Items to delete on exit</string>
     <string name="clr_exit_sum">Deleted on exit: %1$s</string>

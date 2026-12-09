@@ -79,7 +79,12 @@ class SettingsActivity : AppCompatActivity() {
         const val EXTRA_SECTION = "section"
         const val SEC_GENERAL = "general"
         const val SEC_SCREEN = "screen"
+        /** W35: "글자·접근성" 분류는 화면으로 합쳤다. 예전 값으로 열면 화면이 나온다. */
         const val SEC_A11Y = "a11y"
+        /** 상하단바 및 버튼 (W35: 화면·바에서 나눔). */
+        const val SEC_BARS = "bars"
+        /** 백업 (W35: 개인정보에서 나눔). */
+        const val SEC_BACKUP = "backup"
         /** W34: "탭·홈" 분류는 일반으로 합쳤다. 예전 값으로 열면 일반 화면이 나온다. */
         const val SEC_TABS = "tabs"
         const val SEC_GESTURE = "gesture"
@@ -96,7 +101,9 @@ class SettingsActivity : AppCompatActivity() {
         private fun sectionTitle(section: String): Int? = when (section) {
             SEC_GENERAL -> R.string.set_cat_general
             SEC_SCREEN -> R.string.set_cat_screen
-            SEC_A11Y -> R.string.set_cat_a11y
+            SEC_A11Y -> R.string.set_cat_screen
+            SEC_BARS -> R.string.set_cat_bars
+            SEC_BACKUP -> R.string.set_cat_backup
             SEC_TABS -> R.string.set_cat_general
             SEC_GESTURE -> R.string.set_cat_gesture
             SEC_PROTECT -> R.string.set_cat_protect
@@ -121,7 +128,9 @@ class SettingsActivity : AppCompatActivity() {
             SEC_ADVANCED -> buildAdvanced()
             SEC_GENERAL -> buildGeneral()
             SEC_SCREEN -> buildScreen()
-            SEC_A11Y -> buildA11y()
+            SEC_A11Y -> buildScreen()
+            SEC_BARS -> buildBars()
+            SEC_BACKUP -> buildBackup()
             SEC_TABS -> buildGeneral()
             SEC_GESTURE -> buildGesture()
             SEC_PROTECT -> buildProtect()
@@ -133,14 +142,15 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun open(sec: String) = startActivity(intent(this, sec))
 
-    /** 첫 화면 (W31·W34, 명세 8.2): 분류 목록. 누르면 그 분류의 화면으로 간다. 맨 아래는 정보(앱 정보, 사용법 안내). */
+    /** 첫 화면 (W31·W34·W35, 명세 8.2): 분류 목록. 누르면 그 분류의 화면으로 간다. 맨 아래는 정보(앱 정보, 사용법 안내). */
     private fun buildHome() {
         category(R.drawable.ic_settings, R.string.set_cat_general, R.string.set_cat_general_sum) { open(SEC_GENERAL) }
-        category(R.drawable.ic_dashboard_customize, R.string.set_cat_screen, R.string.set_cat_screen_sum) { open(SEC_SCREEN) }
-        category(R.drawable.ic_format_size, R.string.set_cat_a11y, R.string.set_cat_a11y_sum) { open(SEC_A11Y) }
+        category(R.drawable.ic_format_size, R.string.set_cat_screen, R.string.set_cat_screen_sum) { open(SEC_SCREEN) }
+        category(R.drawable.ic_dashboard_customize, R.string.set_cat_bars, R.string.set_cat_bars_sum) { open(SEC_BARS) }
         category(R.drawable.ic_gesture, R.string.set_cat_gesture, R.string.set_cat_gesture_sum) { open(SEC_GESTURE) }
         category(R.drawable.ic_shield, R.string.set_cat_protect, R.string.set_cat_protect_sum) { open(SEC_PROTECT) }
         category(R.drawable.ic_lock, R.string.set_cat_privacy, R.string.set_cat_privacy_sum) { open(SEC_PRIVACY) }
+        category(R.drawable.ic_swap_vert, R.string.set_cat_backup, R.string.set_cat_backup_sum) { open(SEC_BACKUP) }
         // 고급 설정 (W30): 들어갈 때 경고를 한 번 띄운다(다시 보지 않기 가능).
         category(R.drawable.ic_tune, R.string.adv_title, R.string.adv_entry_sum) { openAdvanced() }
 
@@ -178,7 +188,8 @@ class SettingsActivity : AppCompatActivity() {
         ) { chooseDownloadDir() }
         switch(getString(R.string.dl_set_ask), getString(R.string.dl_set_ask_sum), prefs.dlAsk) { prefs.dlAsk = it }
 
-        header(R.string.set_sub_tabs_local)
+        // W35: 탭과 로컬 페이지를 소제목으로 나눴다
+        header(R.string.set_sub_tabs)
         switch(
             getString(R.string.set_back_closes_tab), getString(R.string.set_back_closes_tab_sum),
             prefs.backClosesTab
@@ -191,6 +202,7 @@ class SettingsActivity : AppCompatActivity() {
             prefs.restoreTabs = it
             if (!it) prefs.savedSession = ""
         }
+        header(R.string.set_sub_local)
         action(getString(R.string.set_local_columns), prefs.localColumns.toString()) { chooseColumns() }
         switch(
             getString(R.string.set_most_visited), getString(R.string.set_most_visited_sum),
@@ -198,13 +210,19 @@ class SettingsActivity : AppCompatActivity() {
         ) { prefs.showMostVisited = it }
     }
 
+    /** 화면 (W35): 테마·웹 강제 다크 + 예전 "글자·접근성" 전부. */
     private fun buildScreen() {
         action(getString(R.string.pref_theme), themeName()) { chooseTheme() }
         switch(getString(R.string.pref_force_dark), null, prefs.forceDarkWeb) {
             prefs.forceDarkWeb = it
         }
 
-        header(R.string.set_sub_bars)
+        header(R.string.set_sub_a11y)
+        a11yRows()
+    }
+
+    /** 상하단바 및 버튼 (W35): 예전 "화면·바"의 탭 줄·상단바·하단바·버튼 구성. */
+    private fun buildBars() {
         switch(getString(R.string.set_tab_strip), null, prefs.showTabStrip) { prefs.showTabStrip = it }
         action(getString(R.string.set_top_size), levelName(prefs.topSizeLevel)) {
             chooseLevel(R.string.set_top_size, prefs.topSizeLevel) { prefs.topSizeLevel = it }
@@ -234,7 +252,7 @@ class SettingsActivity : AppCompatActivity() {
         ) { prefs.largeTouchTargets = it }
     }
 
-    private fun buildA11y() {
+    private fun a11yRows() {
         action(getString(R.string.a11y_text_zoom), "${prefs.textZoom}%") {
             chooseNumber(R.string.a11y_text_zoom, (50..200 step 10).toList(), prefs.textZoom, "%") {
                 prefs.textZoom = it
@@ -284,6 +302,10 @@ class SettingsActivity : AppCompatActivity() {
         switch(getString(R.string.video_rate_title), getString(R.string.video_rate_sum), prefs.videoRateGesture) {
             prefs.videoRateGesture = it
         }
+        // 두 손가락 확대 (W35, 명세 5.27)
+        switch(getString(R.string.video_zoom_title), getString(R.string.video_zoom_sum), prefs.videoZoom) {
+            prefs.videoZoom = it
+        }
         switch(getString(R.string.sound_after_touch_title), getString(R.string.sound_after_touch_sum), prefs.soundAfterTouch) {
             prefs.soundAfterTouch = it
         }
@@ -313,13 +335,7 @@ class SettingsActivity : AppCompatActivity() {
             if (allow.isEmpty()) getString(R.string.popup_allow_none) else allow.take(3).joinToString(", ") + if (allow.size > 3) " …" else ""
         ) { editPopupAllow() }
 
-        header(R.string.set_sub_sites)
-        action(getString(R.string.protect_title), protectSummary()) {
-            ProtectSheet(this, prefs, "", "") { build() }.show()
-        }
-        action(
-            getString(R.string.pref_site_exceptions), getString(R.string.pref_site_exceptions_sum)
-        ) { chooseSiteExceptions() }
+        // W35: 보호 연결은 "개인정보·보호 연결"로, 사이트별 성능 설정(예전 "사이트 예외")은 고급 › 성능·메모리로 옮겼다
     }
 
     private fun buildPrivacy() {
@@ -363,13 +379,25 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         // W34: 이미지 차단·사이트 권한·데이터는 고급으로, 다운로드는 일반으로 옮겼다
-        header(R.string.set_sub_backup)
+        // W35: 보호 연결을 광고 차단에서 여기로, 백업은 따로 분류로
+        header(R.string.set_sub_protect)
+        action(getString(R.string.protect_title), protectSummary()) {
+            ProtectSheet(this, prefs, "", "") { build() }.show()
+        }
+    }
+
+    /** 백업 (W35, 명세 9장): 내보내기·보내기·가져오기와 Android 자동 백업 안내. */
+    private fun buildBackup() {
         action(getString(R.string.set_backup_export), getString(R.string.set_backup_export_sum)) {
             exportLauncher.launch(SettingsRules.backupFileName(System.currentTimeMillis()))
         }
+        // 보내기: 지금 백업을 만들어 공유 창으로 다른 앱에 넘긴다
+        action(getString(R.string.set_backup_send), getString(R.string.set_backup_send_sum)) { shareBackup() }
         action(getString(R.string.set_backup_import), getString(R.string.set_backup_import_sum)) {
             importLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
         }
+        header(R.string.set_backup_auto)
+        action(getString(R.string.set_backup_auto_what), getString(R.string.set_backup_auto_sum), null)
     }
 
     // ------------------------------------------------------------------ 사이트 권한·데이터 (W31, 명세 8.3)
@@ -430,7 +458,7 @@ class SettingsActivity : AppCompatActivity() {
                 .setPositiveButton(R.string.sites_delete) { _, _ ->
                     com.orbit.browser.data.SiteData.deleteAll {
                         toast(getString(R.string.sites_deleted))
-                        loadSites()
+                        if (!isFinishing && !isDestroyed) loadSites()
                     }
                 }
                 .setNegativeButton(R.string.cancel, null)
@@ -603,6 +631,10 @@ class SettingsActivity : AppCompatActivity() {
         switch(getString(R.string.pref_turbo_gpu), getString(R.string.pref_turbo_gpu_sum), prefs.gpuEase) {
             prefs.gpuEase = it
         }.resettable(off, Prefs.AdvKey.GPU_EASE)
+        // 사이트별 성능 설정 (W35: 예전 "사이트 예외", 광고 차단 화면에서 옮김). 직접 적는 목록이라 초기화 대상이 아니다
+        action(
+            getString(R.string.pref_site_exceptions), getString(R.string.pref_site_exceptions_sum)
+        ) { chooseSiteExceptions() }
         warning(getString(R.string.pref_turbo_warning))
         switch(getString(R.string.pref_turbo), null, prefs.turboPack) {
             prefs.turboPack = it
@@ -1212,15 +1244,59 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun runExport(uri: Uri) {
         Thread {
-            val msg = try {
+            val err = try {
                 backupService().export(uri)
-                getString(R.string.set_backup_export_done)
+                null
             } catch (e: BackupException) {
                 getString(backupErrorRes(e.error))
             } catch (e: Exception) {
                 getString(R.string.backup_error_io)
             }
-            runOnUiThread { if (!isFinishing) toast(msg) }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (err != null) { toast(err); return@runOnUiThread }
+                // 저장한 뒤 바로 다른 앱으로 보낼 수 있게 묻는다 (W35)
+                AlertDialog.Builder(this)
+                    .setMessage(R.string.set_backup_export_done)
+                    .setPositiveButton(R.string.set_backup_send_action) { _, _ -> shareBackup() }
+                    .setNegativeButton(android.R.string.ok, null)
+                    .show()
+            }
+        }.start()
+    }
+
+    /**
+     * 백업 보내기 (W35, 명세 9.1): 지금 내용으로 백업 파일을 만들어 공유 창(ACTION_SEND)으로 넘긴다.
+     * 파일은 캐시의 backup_share/ 에 두고(앞서 만든 것은 지운다) FileProvider 주소에 읽기 권한만 붙인다.
+     */
+    private fun shareBackup() {
+        Thread {
+            try {
+                val dir = java.io.File(cacheDir, "backup_share")
+                dir.mkdirs()
+                dir.listFiles()?.forEach { it.delete() }
+                val f = java.io.File(dir, SettingsRules.backupFileName(System.currentTimeMillis()))
+                f.writeText(backupService().exportToString(), Charsets.UTF_8)
+                val uri = androidx.core.content.FileProvider.getUriForFile(this, packageName + ".capture", f)
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+                        .setType("application/json")
+                        .putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                        .putExtra(android.content.Intent.EXTRA_SUBJECT, f.name)
+                        .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    send.clipData = android.content.ClipData.newRawUri(f.name, uri)
+                    try {
+                        startActivity(android.content.Intent.createChooser(send, getString(R.string.set_backup_send)))
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        toast(getString(R.string.backup_error_io))
+                    }
+                }
+            } catch (e: BackupException) {
+                runOnUiThread { if (!isFinishing) toast(getString(backupErrorRes(e.error))) }
+            } catch (e: Exception) {
+                runOnUiThread { if (!isFinishing) toast(getString(R.string.backup_error_io)) }
+            }
         }.start()
     }
 

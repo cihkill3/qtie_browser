@@ -107,6 +107,7 @@ class PrefsBackupPort(context: Context, private val prefs: Prefs) : BackupSettin
             S("videoSeek", { it.videoSeek }, { p, v -> (v as? Boolean)?.let { p.videoSeek = it } }),
             S("videoSeekSens", { it.videoSeekSens }, { p, v -> (v as? Number)?.let { p.videoSeekSens = it.toInt() } }),
             S("videoRateGesture", { it.videoRateGesture }, { p, v -> (v as? Boolean)?.let { p.videoRateGesture = it } }),
+            S("videoZoom", { it.videoZoom }, { p, v -> (v as? Boolean)?.let { p.videoZoom = it } }),
             S("soundAfterTouch", { it.soundAfterTouch }, { p, v -> (v as? Boolean)?.let { p.soundAfterTouch = it } }),
             // 고급 설정 (W30)
             S("shieldDiag", { it.shieldDiag }, { p, v -> (v as? Boolean)?.let { p.shieldDiag = it } }),

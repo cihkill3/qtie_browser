@@ -23,28 +23,25 @@
     <string name="seektune_reset">기본값으로</string>
     <!-- W31: 설정 첫 화면(분류) -->
     <string name="set_cat_general">일반</string>
-    <string name="set_cat_general_sum">홈페이지, 검색 엔진, 탭, 로컬 페이지, 다운로드, Language</string>
-    <string name="set_cat_screen">화면·바</string>
-    <string name="set_cat_screen_sum">테마, 탭 줄, 상단바·하단바, 버튼 구성</string>
-    <string name="set_cat_a11y">글자·접근성</string>
-    <string name="set_cat_a11y_sum">글자 크기, 최소 글꼴 크기, 확대</string>
+    <string name="set_cat_general_sum">홈페이지, 검색 엔진, 다운로드, 탭, 로컬 페이지, Language</string>
+    <string name="set_cat_screen">화면</string>
+    <string name="set_cat_screen_sum">테마, 웹 강제 다크, 글자 크기, 확대</string>
+    <string name="set_sub_a11y">글자·접근성</string>
     
     
-    <string name="set_cat_gesture">제스처·영상</string>
+    <string name="set_cat_gesture">제스처·영상 스와이프</string>
     <string name="set_cat_gesture_sum">당겨서 새로고침, 파이, 그리기 제스처, 영상 탐색</string>
-    <string name="set_cat_protect">광고 차단·보호</string>
-    <string name="set_cat_protect_sum">광고·추적기 차단, 필터 목록, 팝업, 보호 연결</string>
-    <string name="set_cat_privacy">개인정보·백업</string>
-    <string name="set_cat_privacy_sum">HTTPS 우선, 쿠키, 방문 기록, 사용 기록 삭제, 백업</string>
-    <string name="set_sub_bars">상단바·하단바</string>
-    <string name="set_sub_sites">사이트별</string>
+    <string name="set_cat_protect">광고 차단</string>
+    <string name="set_cat_protect_sum">광고·추적기 차단, 요소 숨김, 필터 목록, 팝업</string>
+    <string name="set_cat_privacy">개인정보·보호 연결</string>
+    <string name="set_cat_privacy_sum">HTTPS 우선, 쿠키, 방문 기록, 사용 기록 삭제, 보호 연결</string>
     <string name="set_default_browser">기본 브라우저로 설정</string>
     <string name="set_default_browser_yes">지금 기본 브라우저입니다</string>
     <string name="set_default_browser_no">다른 앱의 링크를 이 앱으로 엽니다</string>
     
     <string name="set_protect_list">목록의 사이트에 켬</string>
     <string name="set_protect_all">모든 사이트에 켬</string>
-    <string name="shield_open_settings">광고 차단·보호 설정</string>
+    <string name="shield_open_settings">광고 차단 설정</string>
     <!-- W31: 팝업 -->
     <string name="popup_block">팝업 차단</string>
     <string name="popup_block_sum">누르지 않았는데 열리는 새 창을 막습니다</string>
@@ -68,7 +65,6 @@
     <string name="dl_set_dir_failed">이 폴더는 쓸 수 없어요</string>
     <string name="dl_set_ask">다운로드 전에 물어보기</string>
     <string name="dl_set_ask_sum">끄면 확인 창 없이 바로 받습니다</string>
-    <string name="set_sub_backup">백업</string>
     <!-- W31: 사이트 권한·데이터 -->
     <string name="set_sites">사이트 권한·데이터</string>
     <string name="set_sites_sum">사이트별 저장 데이터, 권한 상태</string>
@@ -96,7 +92,19 @@
     <string name="sites_delete_all_q">모든 사이트의 쿠키와 저장소를 지울까요? 방문 기록은 지우지 않습니다.</string>
     <string name="sites_deleted">지웠습니다</string>
     <!-- W34: 일반에 합친 탭·로컬 페이지 묶음 -->
-    <string name="set_sub_tabs_local">탭·로컬 페이지</string>
+    <string name="set_sub_tabs">탭</string>
+    <string name="set_sub_local">로컬 페이지</string>
+    <string name="set_cat_bars">상하단바 및 버튼</string>
+    <string name="set_cat_bars_sum">탭 줄, 상단바·하단바 크기와 표시, 하단바·주소창 버튼</string>
+    <string name="set_cat_backup">백업</string>
+    <string name="set_sub_protect">연결 보호</string>
+    <string name="set_backup_send">백업 보내기</string>
+    <string name="set_backup_send_sum">지금 백업을 만들어 메일, 메신저, 드라이브 같은 다른 앱으로 보냅니다</string>
+    <string name="set_backup_send_action">보내기</string>
+    <string name="set_backup_auto">Android 자동 백업</string>
+    <string name="set_backup_auto_what">설정, 북마크, 로컬 페이지 항목</string>
+    <string name="set_backup_auto_sum">기기의 Android 백업이 켜져 있으면 Google 계정 백업과 새 기기로 옮기기에 포함됩니다. 방문 기록, 열린 탭, 쿠키는 포함하지 않습니다. 끄려면 기기 설정의 백업에서 끕니다</string>
+    <string name="set_cat_backup_sum">내보내기, 보내기, 가져오기, 자동 백업</string>
     <!-- W34: 인터넷 사용 기록 삭제 (항목 선택) -->
     <string name="clr_delete">삭제</string>
     <string name="clr_range">기간</string>
@@ -116,7 +124,7 @@
     <string name="clr_tabs">열린 탭</string>
     <string name="clr_tabs_sum">탭을 모두 닫고 로컬 페이지 탭 하나만 남깁니다</string>
     <string name="clr_site">사이트별 설정</string>
-    <string name="clr_site_sum">팝업 허용 사이트, HTTP로 여는 사이트, 광고 차단 예외, 사이트별 최적화 설정</string>
+    <string name="clr_site_sum">팝업 허용 사이트, HTTP로 여는 사이트, 광고 차단 예외, 사이트별 성능 설정</string>
     <string name="clr_done">삭제했습니다: %1$s</string>
     <string name="clr_exit_title">종료할 때 지울 항목</string>
     <string name="clr_exit_sum">끝낼 때 지움: %1$s</string>

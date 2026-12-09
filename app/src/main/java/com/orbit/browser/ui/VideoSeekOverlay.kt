@@ -50,7 +50,8 @@ class VideoSeekOverlay(private val activity: Activity) {
             root.addView(this, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
             label = this
         }
-        l.text = if (u.rate > 0) VideoSeek.formatRate(u.rate)
+        l.text = if (u.zoom > 0) activity.getString(R.string.video_zoom_label, VideoSeek.formatZoom(u.zoom))
+            else if (u.rate > 0) VideoSeek.formatRate(u.rate)
             else VideoSeek.seekText(u, activity.getString(R.string.video_seek_cancel)) { a, b, c -> activity.getString(R.string.video_seek_label, a, b, c) }
         l.contentDescription = l.text
         l.bringToFront()

@@ -48,4 +48,18 @@ class VideoSeekTest {
         assertEquals(VideoSeek.Ui(false, linger = true), VideoSeek.parse("{\"t\":\"rateEnd\"}"))
         assertEquals(null, VideoSeek.parse("{\"t\":\"rate\",\"r\":99}"))
     }
+
+    @Test fun zoomMessagesAndFormat() {
+        assertEquals("150%", VideoSeek.formatZoom(1.5))
+        assertEquals("100%", VideoSeek.formatZoom(1.0))
+        assertEquals(VideoSeek.Ui(true, zoom = 2.25), VideoSeek.parse("{\"t\":\"zoom\",\"z\":2.25}"))
+        assertEquals(VideoSeek.Ui(false, linger = true), VideoSeek.parse("{\"t\":\"zoomEnd\"}"))
+        // 범위 밖 배율은 받지 않는다(1 미만, 최대 초과)
+        assertEquals(null, VideoSeek.parse("{\"t\":\"zoom\",\"z\":0.5}"))
+        assertEquals(null, VideoSeek.parse("{\"t\":\"zoom\",\"z\":50}"))
+        val on = VideoSeek.script(1f, emptyList())
+        assertTrue(on.contains("ZOOM = true, ZMAX = 5.0"))
+        assertFalse(on.contains("%"))
+        assertTrue(VideoSeek.script(1f, emptyList(), zoom = false).contains("ZOOM = false"))
+    }
 }

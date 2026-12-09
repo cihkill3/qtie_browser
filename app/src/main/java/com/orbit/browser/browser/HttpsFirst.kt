@@ -92,6 +92,20 @@ object HttpsFirst {
         return if (inSession || allowed(h)) null else up
     }
 
+    /** 오류 화면을 바꿔 넣지 못했을 때 경고 화면을 새로 여는 마지막 수단까지의 시간. */
+    const val WARN_FALLBACK_MS = 1500L
+
+    /**
+     * 경고 화면을 기다리는 동안 [started] 문서가 열리기 시작했다: 다른 곳으로 가는 것인가 (W35 리뷰).
+     * 열지 못한 주소 자신([failed], 그 오류 화면이 뜨는 것)과 WebView의 오류 문서는 다른 곳이 아니다.
+     */
+    fun leftForElsewhere(started: String, failed: Collection<String>): Boolean {
+        if (started.startsWith("chrome-error:") || started.startsWith("data:text/html,chromewebdata")) return false
+        fun n(u: String) = u.substringBefore('#').trimEnd('/')
+        val s = n(started)
+        return failed.none { n(it) == s }
+    }
+
     private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
     /** 경고 화면. 바깥 자원을 쓰지 않는다. */
@@ -141,11 +155,30 @@ object HttpsFirstNav {
         return up
     }
 
-    /** 시도를 끝낸다(성공했거나 다른 곳으로 간다). */
+    /** 시험 통로 (W35): 오류 화면 바꿔 넣기를 하지 않고 마지막 수단(새로 열기)만 남긴다. 0보다 크면 그때까지의 시간(ms). */
+    @Volatile var debugFallbackOnlyMs = 0L
+
+    /** 시도를 끝낸다(성공했거나 다른 곳으로 간다). 기다리던 경고 화면도 버린다. */
     fun cancel(tab: Tab) {
         tab.httpsTry?.timeout?.let { main.removeCallbacks(it) }
         tab.httpsTry = null
+        cancelPending(tab)
+    }
+
+    /**
+     * 오류 화면 자리에 경고 화면을 넣으려고 기다리던 것을 그만둔다 (W35 리뷰): 남은 타이머도 지운다.
+     * 실패 직후 다른 곳으로 가면(주소창, 링크, 뒤로·앞으로) 불러야 한다 — 그러지 않으면 조금 뒤에 경고 화면이 새 페이지를 덮는다.
+     */
+    fun cancelPending(tab: Tab) {
+        for (r in tab.httpsWarnTimers) main.removeCallbacks(r)
+        tab.httpsWarnTimers = emptyList()
         tab.httpsWarnPending = null
+        tab.httpsWarnFailed = emptyList()
+    }
+
+    /** [url] 문서가 열리기 시작했다(경고 화면 자신은 빼고 부른다): 기다리던 실패 주소의 오류 화면이 아니면 다른 곳으로 간 것이다. */
+    fun onPageStarted(tab: Tab, url: String) {
+        if (tab.httpsWarnPending != null && HttpsFirst.leftForElsewhere(url, tab.httpsWarnFailed)) cancelPending(tab)
     }
 
     /**
@@ -153,8 +186,9 @@ object HttpsFirstNav {
      *
      * @param errorShown WebView가 실패한 주소의 오류 화면을 이미 기록에 넣었다(onReceivedError). 그 칸을 경고 화면으로 바꾼다:
      *   새로 열면 "뒤로"가 오류 화면으로 간다. 오류 화면에서도 스크립트는 돈다(실측). JavaScript를 끈 경우에는 새 칸으로 연다.
+     * @param failedUrl 실제로 열지 못한 주소(https로 올린 뒤 다른 주소로 넘겨진 경우 올려 본 주소와 다르다).
      */
-    fun fail(tab: Tab, web: WebView, errorShown: Boolean = false) {
+    fun fail(tab: Tab, web: WebView, errorShown: Boolean = false, failedUrl: String? = null) {
         val t = tab.httpsTry ?: return
         cancel(tab)
         val c = web.context
@@ -169,12 +203,21 @@ object HttpsFirstNav {
         val url = HttpsFirst.warnUrl(nonce)
         if (errorShown && web.settings.javaScriptEnabled) {
             // onReceivedError가 오류 화면보다 먼저 올 때가 있다(실측): 지금, 오류 화면이 다 뜬 뒤(onPageFinished), 조금 뒤에 다시 해 본다
+            // 타이머는 탭에 적어 둔다: 그 사이에 다른 곳으로 가면 [cancelPending]이 지운다 (W35 리뷰)
             tab.httpsWarnPending = url
+            tab.httpsWarnFailed = listOfNotNull(t.httpsUrl, failedUrl)
             replaceError(tab, web)
-            for (d in longArrayOf(200, 600)) main.postDelayed({ replaceError(tab, web) }, d)
-            main.postDelayed({
-                if (tab.httpsWarnPending == url && tab.webView === web) { tab.httpsWarnPending = null; web.loadUrl(url) }
-            }, 1500)
+            val timers = ArrayList<Runnable>()
+            for (d in longArrayOf(200, 600)) {
+                val r = Runnable { replaceError(tab, web) }
+                timers.add(r); main.postDelayed(r, d)
+            }
+            val last = Runnable {
+                if (tab.httpsWarnPending == url && tab.webView === web) { cancelPending(tab); web.loadUrl(url) }
+            }
+            timers.add(last)
+            main.postDelayed(last, debugFallbackOnlyMs.takeIf { it > 0 } ?: HttpsFirst.WARN_FALLBACK_MS)
+            tab.httpsWarnTimers = timers
         } else {
             web.loadUrl(url)
         }
@@ -183,7 +226,7 @@ object HttpsFirstNav {
     /** 지금 문서가 WebView의 오류 화면일 때만 그 칸을 경고 화면으로 바꾼다. 앞 페이지를 바꾸지 않게 문서 쪽에서 확인한다. */
     fun replaceError(tab: Tab, web: WebView) {
         val url = tab.httpsWarnPending ?: return
-        if (tab.webView !== web) return
+        if (tab.webView !== web || debugFallbackOnlyMs > 0) return
         web.evaluateJavascript("if(location.protocol==='chrome-error:')location.replace('$url')", null)
     }
 }

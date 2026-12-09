@@ -111,8 +111,8 @@
     <string name="pref_turbo_lib_cache">Local cache for CDN libraries</string>
     <string name="pref_turbo_gpu">GPU ease</string>
     <string name="pref_turbo_gpu_sum">Disables shadows, filters, fixed backgrounds</string>
-    <string name="pref_site_exceptions">Site exceptions</string>
-    <string name="pref_site_exceptions_sum">Per-site optimization settings</string>
+    <string name="pref_site_exceptions">Per-site performance settings</string>
+    <string name="pref_site_exceptions_sum">Optimizations, reload on in-page navigation and more, set per site</string>
     <string name="no_exceptions">No exceptions yet</string>
     <string name="add_site">Add site</string>
     <string name="reset">Reset</string>

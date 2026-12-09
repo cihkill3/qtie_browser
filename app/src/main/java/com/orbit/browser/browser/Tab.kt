@@ -85,6 +85,9 @@ class Tab(val id: Long, val incognito: Boolean) {
     @Volatile var httpsWarn: HttpsFirst.Warn? = null
     /** 오류 화면 자리에 넣으려고 기다리는 경고 화면 주소. */
     var httpsWarnPending: String? = null
+    /** 그 대기를 만든, 열지 못한 주소들(올려 본 https 주소와 실제로 실패한 주소)과 남은 타이머 (W35). */
+    var httpsWarnFailed: List<String> = emptyList()
+    var httpsWarnTimers: List<Runnable> = emptyList()
 
     /** 보이지 않는 동안 데스크톱 모드가 바뀌었다 (W31): 다음에 이 탭을 보일 때 한 번 다시 불러온다. */
     var reloadOnShow: Boolean = false

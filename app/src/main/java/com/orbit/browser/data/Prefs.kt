@@ -478,6 +478,19 @@ class Prefs(context: Context) {
         set(v) = sp.edit { putBoolean(KEY_GUIDE_PENDING, v) }
 
     /** 로컬 페이지 기본 항목을 아직 넣지 않았다. 새 설치에서만 true로 시작한다 (W26). */
+    /**
+     * 자동 백업 사본(files/autobackup/library.json, AutoBackupMirror)을 이 설치가 썼는가 (W35). 백업되지 않는 orbit_session.xml에
+     * 둔다: 사본만 있고 이 표시가 없으면 Android가 다른 설치의 사본을 되돌려 놓은 것이다.
+     */
+    var mirrorOwned: Boolean
+        get() = spSession.getBoolean("mirror_owned", false)
+        set(v) { spSession.edit().putBoolean("mirror_owned", v).commit() }
+
+    /** 사본에 적은 내용의 지문. 같으면 다시 쓰지 않는다. */
+    var mirrorHash: String
+        get() = spSession.getString("mirror_hash", "").orEmpty()
+        set(v) { spSession.edit().putString("mirror_hash", v).commit() }
+
     var seedLocalPending: Boolean
         get() = sp.getBoolean(KEY_SEED_LOCAL_PENDING, false)
         set(v) = sp.edit { putBoolean(KEY_SEED_LOCAL_PENDING, v) }
@@ -647,6 +660,11 @@ class Prefs(context: Context) {
     var videoRateGesture: Boolean
         get() = sp.getBoolean("video_rate_gesture", true)
         set(v) = sp.edit { putBoolean("video_rate_gesture", v) }
+
+    /** 전체화면 영상 두 손가락 확대·화면 이동 (명세 5.27, W35). */
+    var videoZoom: Boolean
+        get() = sp.getBoolean("video_zoom", true)
+        set(v) = sp.edit { putBoolean("video_zoom", v) }
 
     var videoSeekExclude: List<String>
         get() = com.orbit.browser.protect.ProtectHosts.parse(sp.getString(KEY_VIDEO_SEEK_EXCLUDE, "").orEmpty())

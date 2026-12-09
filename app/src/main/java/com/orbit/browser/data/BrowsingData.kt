@@ -53,10 +53,10 @@ object BrowsingData {
             com.orbit.browser.browser.download.DownloadIntercept.clearLearned(app)
         }
         if (Item.COOKIES in items) {
-            CookieManager.getInstance().apply {
-                removeAllCookies(null)
-                flush()
-            }
+            // 지우기가 끝난 뒤에 저장 파일에 쓴다 (W35 리뷰). 바로 쓰는 것도 남긴다: 종료 시 삭제는 곧 프로세스가 끝날 수 있다
+            val cm = CookieManager.getInstance()
+            CookieClear.all(cm)
+            try { cm.flush() } catch (_: Throwable) { }
             WebStorage.getInstance().deleteAllData()
         }
         if (Item.CACHE in items) {
