@@ -168,6 +168,6 @@
     <string name="clr_exit_title">Items to delete on exit</string>
     <string name="clr_exit_sum">Deleted on exit: %1$s</string>
     <!-- W34: data saving on mobile data only -->
-    <string name="ds_mobile_only">Apply on mobile data only</string>
-    <string name="ds_mobile_only_sum">When on, the data saving options below act as if they were off on unmetered connections such as Wi-Fi (Block images excluded). A connection change takes effect from the next page</string>
+    <string name="ds_mobile_only">Apply on mobile data and hotspots only</string>
+    <string name="ds_mobile_only_sum">Applies the data saving options below only on connections that cost money (mobile data, phone hotspots), Block images excluded. If a hotspot isn\'t detected, set that network to \"Metered\" in Wi-Fi settings. A connection change takes effect from the next page</string>
 </resources>

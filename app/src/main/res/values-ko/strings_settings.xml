@@ -128,7 +128,7 @@
     <string name="clr_done">삭제했습니다: %1$s</string>
     <string name="clr_exit_title">종료할 때 지울 항목</string>
     <string name="clr_exit_sum">끝낼 때 지움: %1$s</string>
-    <!-- W34: 데이터 절약을 모바일 데이터에서만 -->
-    <string name="ds_mobile_only">모바일 데이터에서만 적용</string>
-    <string name="ds_mobile_only_sum">켜면 Wi-Fi처럼 데이터 요금이 없는 연결에서는 아래 데이터 절약 항목이 꺼진 것처럼 동작합니다(이미지 차단 제외). 연결이 바뀌면 다음 페이지부터 반영됩니다</string>
+    <!-- W34: 데이터 절약을 모바일 데이터에서만 (W37: 핫스팟 = 종량제 연결 포함, 문구) -->
+    <string name="ds_mobile_only">모바일 데이터·핫스팟에서만 적용</string>
+    <string name="ds_mobile_only_sum">요금이 나가는 연결(모바일 데이터, 휴대폰 핫스팟)에서만 아래 데이터 절약 항목을 적용합니다(이미지 차단 제외). 핫스팟이 인식되지 않으면 Wi-Fi 설정에서 그 네트워크를 ‘종량제’로 지정하세요. 연결이 바뀌면 다음 페이지부터 반영됩니다</string>
 </resources>
