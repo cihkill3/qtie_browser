@@ -136,6 +136,14 @@
     <string name="about_feature4_title">🎨 네이티브 CSS 및 1x1 GIF 가로채기</string>
     <string name="about_feature4_desc">요소 숨김 CSS를 V8 JS 문자열 할당 없이 &lt;link&gt; 스타일시트로 직접 전달하고, 1x1 투명 GIF로 레이아웃 흔들림을 막습니다.</string>
     <string name="about_feature5_title">🔒 강화된 개인정보 보호 및 사전 준비</string>
+    <string name="about_feature6_title">🧩 상하단바와 버튼을 직접 구성</string>
+    <string name="about_feature6_desc">하단바의 메인·서브 줄에 넣을 버튼(아이콘)을 고르고 끌어서 순서를 바꿉니다. 주소창 줄 버튼도 추가·삭제할 수 있고, 바 크기는 4단계입니다.</string>
+    <string name="about_feature7_title">✍ 그리기 제스처와 파이 메뉴</string>
+    <string name="about_feature7_desc">화면에 방향을 그려 뒤로·탭 닫기·새로고침 같은 명령을 실행하고, 화면 가장자리에서 끌어 반원 파이 메뉴를 엽니다. 제스처마다 명령을 바꿀 수 있습니다.</string>
+    <string name="about_feature8_title">🎬 동영상 스와이프 탐색</string>
+    <string name="about_feature8_desc">전체화면 영상에서 좌우로 밀어 재생 위치를 옮기고, 두 손가락 위아래로 재생 속도(0.25~3배)를, 두 손가락을 벌려 확대합니다.</string>
+    <string name="about_feature9_title">🔐 보호 연결 (DNS 암호화·연결 보호)</string>
+    <string name="about_feature9_desc">켜면 DNS 조회를 DNS over HTTPS로 암호화하고, 앱 안의 로컬 프록시로 연결 시작을 보호합니다. 기본은 꺼짐이며 모든 사이트 또는 고른 사이트에만 적용합니다.</string>
     <string name="about_feature5_desc">제3자 쿠키 차단, 추적 방지(DNT) 및 Sec-GPC 지원. 시작할 때 SQLite DB와 WebView 제공자를 메인 스레드 밖에서 미리 준비합니다.</string>
     <!-- 보호 -->
     <string name="shield_title">보호 및 차단</string>

@@ -47,4 +47,15 @@ class VideoZoomTest {
         assertEquals(1.0, s, eps)
         assertTrue(VideoZoom.zoomAbout(4.0, 0.0, 500.0, 500.0, 3.0).first <= VideoZoom.MAX)
     }
+
+    @Test fun zoomGestureAlsoPans() {
+        // 거리 그대로(ratio 1), 가운데가 100px 이동 → 배율 그대로 100px 이동
+        val (s1, t1) = VideoZoom.zoomAt(2.0, 30.0, 500.0, 600.0, 700.0, 1.0)
+        assertEquals(2.0, s1, 1e-9); assertEquals(130.0, t1, 1e-9)
+        // 가운데 그대로면 zoomAbout과 같다
+        assertEquals(VideoZoom.zoomAbout(1.0, 0.0, 500.0, 600.0, 2.0), VideoZoom.zoomAt(1.0, 0.0, 500.0, 600.0, 600.0, 2.0))
+        // 벌리면서 옮기기: 시작 가운데 아래의 그림 점이 새 가운데에 보인다
+        val (s2, t2) = VideoZoom.zoomAt(1.0, 0.0, 500.0, 600.0, 650.0, 2.0)
+        assertEquals(2.0, s2, 1e-9); assertEquals(650.0, 500.0 + t2 + s2 * (600.0 - 500.0), 1e-9)
+    }
 }

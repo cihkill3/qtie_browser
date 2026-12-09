@@ -190,7 +190,6 @@ object VideoSeek {
   // 방식 둘: 영상 요소 자체가 전체화면이면(브라우저 기본 컨트롤) 그림만 잘라 키우고(object-view-box) 컨트롤은 그대로 둔다.
   // 그 밖(사이트 플레이어의 상자가 전체화면)은 영상 요소를 키워 옮긴다(scale·translate — 사이트의 transform은 건드리지 않는다).
   var zv = null;
-  function zScale(v){ var z = v.__orbitZ; return z ? z.s : 1; }
   function zClamp(t, c0, size, view, s){ var half = s * size / 2, lo = Math.min(0, view - c0 - half), hi = Math.max(0, half - c0); return Math.max(lo, Math.min(hi, t)); }
   function zSup(p, val){ try { return !!(window.CSS && CSS.supports && CSS.supports(p, val)); } catch (er) { return false; } }
   function zNew(v){
@@ -245,15 +244,10 @@ object VideoSeek {
   }
   function zMove(r, m){
     var z = r.z;
-    if (r.mode === 'zoom') {
-      // 확대 중심 = 시작할 때의 두 손가락 가운데: 그 아래 그림 점이 제자리에 있게 옮긴다.
-      var s = Math.max(1, Math.min(ZMAX, r.zs * m.d / r.zd)), px = (r.zx - z.cx - r.ztx) / r.zs, py = (r.zy - z.cy - r.zty) / r.zs;
-      z.s = s; z.tx = r.zx - z.cx - s * px; z.ty = r.zy - z.cy - s * py;
-      zApply(r.v, z); post({ t: 'zoom', z: Math.max(1, z.s) });
-    } else {
-      z.tx = r.ztx + (m.x - r.zx); z.ty = r.zty + (m.y - r.zy);
-      zApply(r.v, z);
-    }
+    // 확대 중심 = 두 손가락 가운데: 시작할 때 그 아래 있던 그림 점이 지금의 가운데 점을 따라간다(확대·이동 함께).
+    var s = Math.max(1, Math.min(ZMAX, r.zs * m.d / r.zd)), px = (r.zx - z.cx - r.ztx) / r.zs, py = (r.zy - z.cy - r.zty) / r.zs;
+    z.s = s; z.tx = m.x - z.cx - s * px; z.ty = m.y - z.cy - s * py;
+    zApply(r.v, z); post({ t: 'zoom', z: Math.max(1, z.s) });
   }
   // 전체화면이 끝나거나 화면 크기가 바뀌면(회전) 1배로 되돌린다. 다른 비율의 영상으로 바뀌어도 되돌린다.
   function zCheck(){
@@ -325,7 +319,7 @@ object VideoSeek {
     if (e.touches.length >= 2) {
       if (s && s.on) post({ t: 'end' });
       s = null; hold = false;
-      if (!(RATE || ZOOM) || e.touches.length > 2) { if (r) { var q = r; r = null; if (q.on) post({ t: 'rateEnd' }); else if (q.mode === 'zoom' || q.mode === 'pan') post({ t: 'zoomEnd' }); } return; }
+      if (!(RATE || ZOOM) || e.touches.length > 2) { if (r) { var q = r; r = null; if (q.on) post({ t: 'rateEnd' }); else if (q.mode === 'zoom') post({ t: 'zoomEnd' }); } return; }
       var a = e.touches[0], b = e.touches[1], v = findVideo(a.clientX, a.clientY, ZOOM);
       if (!v || findVideo(b.clientX, b.clientY, ZOOM) !== v) return;
       // 전체화면 영상 위 두 손가락은 페이지(확대·사이트 제스처)로 넘기지 않는다.
@@ -353,12 +347,11 @@ object VideoSeek {
       if (e.touches.length !== 2) return;
       var m = mid(e), dx2 = m.x - r.x0, dy = m.y - r.y0, dd = Math.abs(m.d - r.d0), pan = Math.hypot(dx2, dy);
       if (pan > 8 || dd > 8) r.moved = true;
-      // 한 제스처는 처음 정해진 한 가지로만 간다 (5.27): 손가락 사이 거리 변화가 크면 확대,
-      // 가운데 점 이동이 크면 1배일 때는 속도(위아래만), 확대 상태에서는 화면 이동.
+      // 한 제스처는 처음 정해진 한 가지로만 간다 (5.27, W36): 손가락 사이 거리 변화가 크면 확대 제스처 —
+      // 손을 뗄 때까지 벌리기·모으기는 확대, 가운데 점 이동은 화면 이동(지도처럼 함께). 가운데 점의 세로 이동이 크면
+      // 확대 여부와 관계없이 속도 제스처. 나란히 좌우로만 움직이면 아무 일도 하지 않는다.
       if (!r.mode) {
-        var zoomed = ZOOM && zScale(r.v) > 1.001;
-        if (ZOOM && dd >= START && dd > (zoomed ? pan : Math.abs(dy))) { if (!zBegin(r, m, 'zoom')) return; }
-        else if (zoomed) { if (pan < START || pan < dd) return; if (!zBegin(r, m, 'pan')) return; }
+        if (ZOOM && dd >= START && dd > Math.abs(dy)) { if (!zBegin(r, m, 'zoom')) return; }
         else if (r.rateOk && Math.abs(dy) >= START && Math.abs(dy) > dd) { r.mode = 'rate'; r.on = true; post({ t: 'rate', r: r.v.playbackRate }); }
         else return;
       }
@@ -402,7 +395,7 @@ object VideoSeek {
   }, { capture: true, passive: false });
   function endRate(e){
     var q = r; r = null; stop(e);
-    if (q.mode === 'zoom' || q.mode === 'pan') { post({ t: 'zoomEnd' }); return; }
+    if (q.mode === 'zoom') { post({ t: 'zoomEnd' }); return; }
     if (!q.rateOk) return;
     q.v.__orbitGuard = Date.now() + GUARD;
     if (q.on) post({ t: 'rateEnd' });

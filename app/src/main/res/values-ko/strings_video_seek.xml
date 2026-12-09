@@ -17,6 +17,6 @@
     <!-- W33: 전체화면 회전 버튼 -->
     <string name="fs_rotate">화면 돌리기</string>
     <string name="video_zoom_title">두 손가락으로 영상 확대</string>
-    <string name="video_zoom_sum">전체화면 영상에서 두 손가락을 벌리면 확대, 모으면 축소. 확대한 채 두 손가락으로 밀면 화면이 움직입니다.</string>
+    <string name="video_zoom_sum">전체화면 영상에서 두 손가락을 벌리면 확대, 모으면 축소. 벌려 확대하고 손을 떼지 않은 채 움직이면 화면이 따라 움직입니다.</string>
     <string name="video_zoom_label">확대 %1$s</string>
 </resources>

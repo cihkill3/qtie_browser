@@ -143,6 +143,14 @@
     <string name="about_feature4_title">🎨 Native CSS &amp; 1x1 GIF Interception</string>
     <string name="about_feature4_desc">Cosmetic CSS delivered directly as &lt;link&gt; stylesheet bypassing V8 JS string allocations; 1x1 transparent GIFs prevent layout shifts.</string>
     <string name="about_feature5_title">🔒 Advanced Privacy &amp; Pre-warming</string>
+    <string name="about_feature6_title">🧩 Arrange your own bars and buttons</string>
+    <string name="about_feature6_desc">Choose the buttons (icons) on the bottom bar\'s main and sub rows and drag to reorder them. Add or remove buttons next to the address bar, with four bar sizes.</string>
+    <string name="about_feature7_title">✍ Drawing gestures and pie menu</string>
+    <string name="about_feature7_desc">Draw a direction on the page to go back, close the tab, reload and more, or drag in from the screen edge to open a half-circle pie menu. Each gesture\'s command can be changed.</string>
+    <string name="about_feature8_title">🎬 Video swipe controls</string>
+    <string name="about_feature8_desc">In a full-screen video, swipe sideways to seek, slide two fingers up or down to change the speed (0.25x to 3x), and pinch to zoom.</string>
+    <string name="about_feature9_title">🔐 Protected connection (encrypted DNS)</string>
+    <string name="about_feature9_desc">When on, DNS lookups are encrypted with DNS over HTTPS and the start of each connection is protected through a local proxy inside the app. Off by default; applies to all sites or only the sites you choose.</string>
     <string name="about_feature5_desc">Third-party cookie blocking, Do Not Track (DNT) &amp; Sec-GPC support. SQLite DB and WebView provider pre-warmed off main thread on startup.</string>
 
     <!-- Shield -->

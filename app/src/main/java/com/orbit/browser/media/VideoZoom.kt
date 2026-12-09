@@ -28,9 +28,16 @@ object VideoZoom {
      * 벌리기·모으기: 시작 배율 [s0]·이동 [t0]에서 손가락 사이 거리가 [ratio]배가 됐을 때의 (배율, 이동).
      * 시작할 때 두 손가락 가운데([focal]) 아래에 있던 그림 점이 제자리에 있게 한다. 한 축 기준.
      */
-    fun zoomAbout(s0: Double, t0: Double, c0: Double, focal: Double, ratio: Double): Pair<Double, Double> {
+    fun zoomAbout(s0: Double, t0: Double, c0: Double, focal: Double, ratio: Double): Pair<Double, Double> =
+        zoomAt(s0, t0, c0, focal, focal, ratio)
+
+    /**
+     * 확대 제스처(W36): 시작할 때 두 손가락 가운데([focal0]) 아래에 있던 그림 점이 지금의 가운데([focal])를 따라간다.
+     * 손가락 사이 거리가 그대로면 화면 이동만, 가운데가 그대로면 [zoomAbout]과 같다. 한 축 기준, 이동은 자르기 전 값.
+     */
+    fun zoomAt(s0: Double, t0: Double, c0: Double, focal0: Double, focal: Double, ratio: Double): Pair<Double, Double> {
         val s = clampScale(s0 * ratio)
-        val p = (focal - c0 - t0) / s0
+        val p = (focal0 - c0 - t0) / s0
         return s to (focal - c0 - s * p)
     }
 }
