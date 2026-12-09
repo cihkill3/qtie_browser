@@ -132,10 +132,14 @@ val ndkAbis = listOf("arm64-v8a", "x86_64")
 
 // Yapılandırma anında çözülür: görev içinde betik nesnesine kapanış (closure)
 // tutulmaz, böylece yapılandırma önbelleği bozulmaz.
-val cargoNdkAvailable = providers.exec {
-    commandLine("sh", "-c", "command -v cargo-ndk >/dev/null 2>&1 && echo yes || echo no")
-    isIgnoreExitValue = true
-}.standardOutput.asText.get().trim() == "yes"
+// PATH에서 cargo-ndk 실행 파일을 직접 찾는다 (W32). 전에는 sh -c "command -v …"를 불렀는데, Git Bash가 PATH에 없는
+// Windows에서는 sh를 찾지 못해 configuration이 실패했다. 못 찾으면 false(저장소에 든 .so를 그대로 쓴다).
+val cargoNdkAvailable = providers.environmentVariable("PATH").orElse("").map { path ->
+    val windows = System.getProperty("os.name").orEmpty().startsWith("Windows", ignoreCase = true)
+    val names = if (windows) listOf("cargo-ndk.exe", "cargo-ndk.cmd", "cargo-ndk.bat") else listOf("cargo-ndk")
+    path.split(File.pathSeparator).map { it.trim().trim('"') }.filter { it.isNotEmpty() }
+        .any { dir -> names.any { n -> File(dir, n).isFile } }
+}.get()
 
 val canBuildNative = cargoNdkAvailable && rustDir.isDirectory
 

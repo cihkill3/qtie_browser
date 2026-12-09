@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="backup_category_settings">Settings</string>
-    <string name="backup_category_local_items">Home page items</string>
+    <string name="backup_category_local_items">Local page items</string>
     <string name="backup_category_bookmarks">Bookmarks</string>
     <string name="backup_category_site_policies">Site policies</string>
     <string name="backup_category_subscriptions">Filter subscriptions</string>

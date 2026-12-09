@@ -180,6 +180,9 @@
                 <!-- 페이지에서 찾기 (W4-FIND): 주소창 바로 아래 -->
                 <include layout="@layout/view_find_bar" />
 
+                <!-- 막아 둔 파일 알림 줄 (W32) -->
+                <include layout="@layout/view_file_notice" />
+
                 <!-- 검색 제안: 주소창 아래로 펼친다. -->
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/suggestions"

@@ -40,7 +40,7 @@
     <string name="shortcut_add_title">바로가기 추가</string>
     <string name="shortcut_edit">수정</string>
     <string name="shortcut_remove">삭제</string>
-    <string name="shortcut_remove_confirm">이 바로가기를 홈 화면에서 삭제할까요? 방문 기록은 유지됩니다.</string>
+    <string name="shortcut_remove_confirm">이 바로가기를 로컬 페이지에서 삭제할까요? 방문 기록은 유지됩니다.</string>
     <string name="shortcut_name_hint">이름 (선택)</string>
     <string name="shortcut_url_hint">주소</string>
     <string name="shortcut_url_invalid">잘못된 주소입니다</string>
@@ -64,13 +64,13 @@
     <string name="settings_performance">성능</string>
     <string name="settings_appearance">화면 표시</string>
     <string name="settings_about">정보</string>
-    <string name="pref_about_orbit">앱 정보</string>
+    <string name="pref_about_orbit">큐티 브라우저 앱 정보</string>
     <string name="pref_about_orbit_sum">버전 %1$s · 기능 및 상세 정보</string>
     <string name="search_engine">검색 엔진</string>
     <string name="pref_search_suggestions">검색어 추천</string>
     <string name="pref_search_suggestions_sum">입력하는 동안 선택한 검색 엔진의 추천 검색어 표시</string>
-    <string name="home_start_screen">시작 화면</string>
-    <string name="home_page_hint">비워 두면 시작 화면 사용</string>
+    <string name="home_start_screen">로컬 페이지</string>
+    <string name="home_page_hint">비워 두면 로컬 페이지 사용</string>
     <string name="home_page">홈페이지</string>
     <string name="pref_adblock">광고 및 추적기 차단</string>
     <string name="pref_adblock_sum">Brave adblock 엔진과 uBlock Origin 필터 목록을 포함한 다양한 필터 목록 기반 광고 차단을 사용할 수 있습니다</string>
@@ -164,7 +164,7 @@
     <string name="about_lib_kotlin_title">Kotlin 표준 라이브러리 (Apache 2.0)</string>
     <string name="about_lib_kotlin_desc">JetBrains의 프로그래밍 언어 런타임 및 도구.</string>
     <string name="pref_restore_tabs">열린 탭 복원</string>
-    <string name="pref_restore_tabs_sum">앱을 다시 시작할 때 열려 있던 탭을 자동으로 복원합니다</string>
+    <string name="pref_restore_tabs_sum">앱을 다시 시작할 때 열려 있던 탭을 복원합니다</string>
     <!-- 일반 -->
     <string name="ok">확인</string>
     <string name="cancel">취소</string>
@@ -174,7 +174,7 @@
     <string name="empty_bookmarks">북마크가 없습니다</string>
     <string name="bookmark_added">북마크에 추가했습니다</string>
     <string name="bookmark_removed">북마크를 삭제했습니다</string>
-    <string name="data_cleared">인터넷 사용 기록을 삭제했습니다</string>
+    
     <string name="download_started">다운로드를 시작했습니다</string>
     <string name="incognito_tab">시크릿 탭: 방문 기록과 캐시를 저장하지 않습니다</string>
     <string name="incognito_cookies_note">참고: 이 기기의 WebView는 시크릿 탭을 분리할 수 없어 쿠키와 로그인이 일반 탭과 공유됩니다</string>
@@ -187,7 +187,7 @@
 
     <!-- 백업 -->
     <string name="backup_category_settings">설정</string>
-    <string name="backup_category_local_items">홈 화면 항목</string>
+    <string name="backup_category_local_items">로컬 페이지 항목</string>
     <string name="backup_category_bookmarks">북마크</string>
     <string name="backup_category_site_policies">사이트 정책</string>
     <string name="backup_category_subscriptions">필터 구독</string>
@@ -325,7 +325,7 @@
     <string name="home_duplicate">\"%1$s\"(으)로 이미 추가되어 있습니다</string>
     <string name="home_add_tile">추가</string>
     <string name="home_empty_local">사이트를 추가해 로컬 페이지를 시작하세요.</string>
-    <string name="home_hide_confirm">이 사이트를 홈 화면에서 숨길까요? 방문 기록은 유지됩니다.</string>
+    <string name="home_hide_confirm">이 사이트를 로컬 페이지에서 숨길까요? 방문 기록은 유지됩니다.</string>
     <string name="home_hide">숨기기</string>
 
     <!-- 설정 화면 -->
@@ -355,7 +355,7 @@
     <string name="set_most_visited">자주 방문한 사이트</string>
     <string name="set_most_visited_sum">로컬 페이지에 표시합니다</string>
     <string name="set_backup_export">백업 내보내기</string>
-    <string name="set_backup_export_sum">설정, 북마크, 홈 화면 항목을 파일로 저장합니다</string>
+    <string name="set_backup_export_sum">설정, 북마크, 로컬 페이지 항목을 파일로 저장합니다</string>
     <string name="set_backup_import">백업 가져오기</string>
     <string name="set_backup_import_sum">백업 파일에서 복원합니다</string>
     <string name="set_backup_export_done">백업을 저장했습니다</string>
@@ -363,7 +363,7 @@
     <string name="set_backup_apply">적용</string>
     <string name="set_backup_nothing">가져올 항목이 없습니다</string>
     <string name="set_backup_unsupported">%1$d개 지원 안 됨</string>
-    <string name="set_language">앱 언어</string>
+    <string name="set_language">앱 언어 (Language)</string>
     <string name="set_language_system">시스템 기본값</string>
     <string name="set_language_ko">한국어</string>
     <string name="set_language_en">English</string>

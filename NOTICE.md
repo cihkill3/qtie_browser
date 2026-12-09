@@ -13,7 +13,7 @@ uBlock Origin의 scriptlet·redirect 리소스(GPL-3.0)를 앱에 넣기 때문�
 | Orbit Browser 2.7 (Ege Uzun, github.com/egeeuzun/orbit, 커밋 `af58989`) 에서 온 파일과 그 수정본 | MPL-2.0 | 파일별로 MPL-2.0 유지. MPL-2.0 3.3절(Secondary License)에 따라 GPL-3.0 앱에 함께 배포. 전문: [LICENSES/MPL-2.0.txt](LICENSES/MPL-2.0.txt) |
 | 이 fork에서 새로 쓴 파일 | MPL-2.0 | 별도 표시가 없으면 MPL-2.0. 앱 전체 배포는 GPL-3.0 |
 | brave/adblock-rust (`rust/adblock-jni/vendor/adblock`, 수정본) | MPL-2.0 | |
-| brave/adblock-resources (`assets/adblock/resources.json` 일부) | MPL-2.0 | [docs/third-party/scriptlets.md](docs/third-party/scriptlets.md) |
+| brave/adblock-resources (`assets/adblock/resources.json` 일부. 특정 영상 사이트 전용 리소스 7개는 넣지 않는다) | MPL-2.0 | [docs/third-party/scriptlets.md](docs/third-party/scriptlets.md) |
 | gorhill/uBlock scriptlet·redirect 리소스 (`assets/adblock/resources.json` 일부) | GPL-3.0 | 같은 문서. 전문: [LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt) |
 | 필터 목록 (내려받는 데이터) | 목록별 (uBlock filters·List-KR 등 GPL-3.0, EasyList 계열 GPL-3.0/CC BY-SA 등) | 앱에 넣지 않고 실행 시 내려받는다. 목록별 고지는 필터 설정 화면과 `config/filter-catalog.json` |
 | AndroidX, Material Components, Kotlin 표준 라이브러리 | Apache-2.0 | |

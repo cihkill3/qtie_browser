@@ -77,9 +77,9 @@ class DownloadStore private constructor(private val file: File) {
         if (removed) changed(true)
     }
 
-    /** 끝난 항목(완료·실패·취소)을 목록에서만 지운다. */
-    fun clearFinished() {
-        val removed = synchronized(this) { items.removeAll { it.status != DownloadRecord.Status.RUNNING } }
+    /** 끝난 항목(완료·실패·취소)을 목록에서만 지운다. [since]가 0보다 크면 그 시각(ms) 뒤에 시작한 것만 (W34). 파일은 건드리지 않는다. */
+    fun clearFinished(since: Long = 0L) {
+        val removed = synchronized(this) { items.removeAll { it.status != DownloadRecord.Status.RUNNING && it.startedAt >= since } }
         if (removed) changed(true)
     }
 

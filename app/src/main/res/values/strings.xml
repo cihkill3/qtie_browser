@@ -41,7 +41,7 @@
     <string name="shortcut_add_title">Add shortcut</string>
     <string name="shortcut_edit">Edit</string>
     <string name="shortcut_remove">Remove</string>
-    <string name="shortcut_remove_confirm">Remove this shortcut from the home screen? Your history is kept.</string>
+    <string name="shortcut_remove_confirm">Remove this shortcut from the local page? Your history is kept.</string>
     <string name="shortcut_name_hint">Name (optional)</string>
     <string name="shortcut_url_hint">Address</string>
     <string name="shortcut_url_invalid">Invalid address</string>
@@ -68,14 +68,14 @@
     <string name="settings_appearance">Appearance</string>
     <string name="settings_about">About</string>
 
-    <string name="pref_about_orbit">About this app</string>
+    <string name="pref_about_orbit">About QTie Browser</string>
     <string name="pref_about_orbit_sum">Version %1$s · Features and details</string>
 
     <string name="search_engine">Search engine</string>
     <string name="pref_search_suggestions">Search suggestions</string>
     <string name="pref_search_suggestions_sum">Show search suggestions from selected engine while typing</string>
-    <string name="home_start_screen">Start screen</string>
-    <string name="home_page_hint">Leave empty for the start screen</string>
+    <string name="home_start_screen">Local page</string>
+    <string name="home_page_hint">Leave empty for the local page</string>
     <string name="home_page">Home page</string>
     <string name="pref_adblock">Ad &amp; tracker blocking</string>
     <string name="pref_adblock_sum">Offers ad blocking based on a variety of filter lists, including the Brave adblock engine and uBlock Origin filter lists.</string>
@@ -176,7 +176,7 @@
 
     <!-- Settings -->
     <string name="pref_restore_tabs">Restore open tabs</string>
-    <string name="pref_restore_tabs_sum">Automatically restore open tabs when restarting the app</string>
+    <string name="pref_restore_tabs_sum">Reopen your tabs when the app restarts</string>
 
     <!-- General -->
     <string name="ok">OK</string>
@@ -187,7 +187,7 @@
     <string name="empty_bookmarks">No bookmarks</string>
     <string name="bookmark_added">Bookmark added</string>
     <string name="bookmark_removed">Bookmark removed</string>
-    <string name="data_cleared">Browsing data cleared</string>
+    
     <string name="download_started">Download started</string>
     <string name="incognito_tab">Private tab: no history or cache saved</string>
     <string name="incognito_cookies_note">Note: this device\'s WebView can\'t isolate private tabs; cookies and logins are shared with regular tabs</string>

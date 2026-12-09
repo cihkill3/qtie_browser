@@ -80,12 +80,13 @@ class SettingsActivity : AppCompatActivity() {
         const val SEC_GENERAL = "general"
         const val SEC_SCREEN = "screen"
         const val SEC_A11Y = "a11y"
+        /** W34: "탭·홈" 분류는 일반으로 합쳤다. 예전 값으로 열면 일반 화면이 나온다. */
         const val SEC_TABS = "tabs"
         const val SEC_GESTURE = "gesture"
         const val SEC_PROTECT = "protect"
         const val SEC_PRIVACY = "privacy"
         const val SEC_ADVANCED = "advanced"
-        /** 사이트 권한·데이터 (개인정보·데이터 안에서 연다). */
+        /** 사이트 권한·데이터 (W34: 고급 › 개인정보·진단 안에서 연다). */
         const val SEC_SITES = "sites"
 
         /** 다른 화면에서 설정의 한 분류로 바로 갈 때. */
@@ -96,7 +97,7 @@ class SettingsActivity : AppCompatActivity() {
             SEC_GENERAL -> R.string.set_cat_general
             SEC_SCREEN -> R.string.set_cat_screen
             SEC_A11Y -> R.string.set_cat_a11y
-            SEC_TABS -> R.string.set_cat_tabs
+            SEC_TABS -> R.string.set_cat_general
             SEC_GESTURE -> R.string.set_cat_gesture
             SEC_PROTECT -> R.string.set_cat_protect
             SEC_PRIVACY -> R.string.set_cat_privacy
@@ -121,7 +122,7 @@ class SettingsActivity : AppCompatActivity() {
             SEC_GENERAL -> buildGeneral()
             SEC_SCREEN -> buildScreen()
             SEC_A11Y -> buildA11y()
-            SEC_TABS -> buildTabs()
+            SEC_TABS -> buildGeneral()
             SEC_GESTURE -> buildGesture()
             SEC_PROTECT -> buildProtect()
             SEC_PRIVACY -> buildPrivacy()
@@ -132,12 +133,11 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun open(sec: String) = startActivity(intent(this, sec))
 
-    /** 첫 화면 (W31, 명세 8.2): 분류 목록. 누르면 그 분류의 화면으로 간다. 맨 아래는 정보. */
+    /** 첫 화면 (W31·W34, 명세 8.2): 분류 목록. 누르면 그 분류의 화면으로 간다. 맨 아래는 정보(앱 정보, 사용법 안내). */
     private fun buildHome() {
         category(R.drawable.ic_settings, R.string.set_cat_general, R.string.set_cat_general_sum) { open(SEC_GENERAL) }
         category(R.drawable.ic_dashboard_customize, R.string.set_cat_screen, R.string.set_cat_screen_sum) { open(SEC_SCREEN) }
         category(R.drawable.ic_format_size, R.string.set_cat_a11y, R.string.set_cat_a11y_sum) { open(SEC_A11Y) }
-        category(R.drawable.ic_tabs, R.string.set_cat_tabs, R.string.set_cat_tabs_sum) { open(SEC_TABS) }
         category(R.drawable.ic_gesture, R.string.set_cat_gesture, R.string.set_cat_gesture_sum) { open(SEC_GESTURE) }
         category(R.drawable.ic_shield, R.string.set_cat_protect, R.string.set_cat_protect_sum) { open(SEC_PROTECT) }
         category(R.drawable.ic_lock, R.string.set_cat_privacy, R.string.set_cat_privacy_sum) { open(SEC_PRIVACY) }
@@ -150,11 +150,8 @@ class SettingsActivity : AppCompatActivity() {
         }
         // 사용법 안내 다시 보기 (W26)
         action(getString(R.string.guide_again), getString(R.string.guide_again_sum)) { GuideDialog.show(this) }
-        action(getString(R.string.set_licenses), null) {
-            startActivity(android.content.Intent(this, AboutActivity::class.java).putExtra(AboutActivity.EXTRA_LICENSES, true))
-        }
-        // Motor durumu, en altta bilgi satırı olarak.
-        action(getString(R.string.app_name), engineSummary(), null)
+        // W34: "오픈소스 라이선스" 줄과 맨 아래 상태 줄(보호 중 · 총 N건 차단됨)은 없앴다.
+        // 라이선스는 앱 정보 화면 안에 있고, 차단 통계는 보호 패널(방패)에 있다.
     }
 
     private fun buildGeneral() {
@@ -171,6 +168,34 @@ class SettingsActivity : AppCompatActivity() {
             getString(if (isDefault) R.string.set_default_browser_yes else R.string.set_default_browser_no)
         ) { requestDefaultBrowser() }
         action(getString(R.string.set_language), languageName()) { chooseLanguage() }
+
+        // W34: "탭·홈" 분류와 다운로드 설정을 여기로 합쳤다.
+        // 다운로드 (W31, 명세 5.10): 두 줄뿐이라 머리글 없이 위 묶음에 둔다(줄 이름에 "다운로드"). 한 화면에 들어오게 (W34 e)
+        val dir = com.orbit.browser.browser.download.DownloadDir.tree(this)
+        action(
+            getString(R.string.dl_set_dir),
+            dir?.let { com.orbit.browser.browser.download.DownloadDir.label(it) } ?: getString(R.string.dl_set_dir_default)
+        ) { chooseDownloadDir() }
+        switch(getString(R.string.dl_set_ask), getString(R.string.dl_set_ask_sum), prefs.dlAsk) { prefs.dlAsk = it }
+
+        header(R.string.set_sub_tabs_local)
+        switch(
+            getString(R.string.set_back_closes_tab), getString(R.string.set_back_closes_tab_sum),
+            prefs.backClosesTab
+        ) { prefs.backClosesTab = it }
+        switch(
+            getString(R.string.pref_restore_tabs),
+            getString(R.string.pref_restore_tabs_sum),
+            prefs.restoreTabs
+        ) {
+            prefs.restoreTabs = it
+            if (!it) prefs.savedSession = ""
+        }
+        action(getString(R.string.set_local_columns), prefs.localColumns.toString()) { chooseColumns() }
+        switch(
+            getString(R.string.set_most_visited), getString(R.string.set_most_visited_sum),
+            prefs.showMostVisited
+        ) { prefs.showMostVisited = it }
     }
 
     private fun buildScreen() {
@@ -224,28 +249,6 @@ class SettingsActivity : AppCompatActivity() {
             getString(R.string.a11y_force_zoom), getString(R.string.a11y_force_zoom_sum),
             prefs.forceZoom
         ) { prefs.forceZoom = it }
-    }
-
-    private fun buildTabs() {
-        switch(
-            getString(R.string.set_back_closes_tab), getString(R.string.set_back_closes_tab_sum),
-            prefs.backClosesTab
-        ) { prefs.backClosesTab = it }
-        switch(
-            getString(R.string.pref_restore_tabs),
-            getString(R.string.pref_restore_tabs_sum),
-            prefs.restoreTabs
-        ) {
-            prefs.restoreTabs = it
-            if (!it) prefs.savedSession = ""
-        }
-
-        header(R.string.set_group_local)
-        action(getString(R.string.set_local_columns), prefs.localColumns.toString()) { chooseColumns() }
-        switch(
-            getString(R.string.set_most_visited), getString(R.string.set_most_visited_sum),
-            prefs.showMostVisited
-        ) { prefs.showMostVisited = it }
     }
 
     private fun buildGesture() {
@@ -338,30 +341,28 @@ class SettingsActivity : AppCompatActivity() {
             prefs.safeBrowsing
         ) { prefs.safeBrowsing = it }
         switch(getString(R.string.pref_history), null, prefs.saveHistory) { prefs.saveHistory = it }
-        switch(getString(R.string.pref_clear_exit), null, prefs.clearOnExit) {
-            prefs.clearOnExit = it
-        }
-        action(getString(R.string.pref_clear_now), null) {
-            BrowsingData.clear(this)
-            toast(getString(R.string.data_cleared))
-        }
-
-        header(R.string.set_group_data)
+        // 종료 시 데이터 삭제 (W34): 켤 때 지울 항목을 고른다(사용 기록 삭제와 같은 항목). 켜져 있으면 고른 항목이 설명에 보인다
+        val exitItems = BrowsingData.Item.parse(prefs.clearExitItems)
         switch(
-            getString(R.string.pref_block_images), getString(R.string.pref_block_images_sum),
-            prefs.blockImages
-        ) { prefs.blockImages = it }
-        // 사이트 권한·데이터 (W31, 명세 8.3)
-        action(getString(R.string.set_sites), getString(R.string.set_sites_sum)) { open(SEC_SITES) }
-        // 다운로드 (W31, 명세 5.10)
-        header(R.string.dl_title)
-        val dir = com.orbit.browser.browser.download.DownloadDir.tree(this)
-        action(
-            getString(R.string.dl_set_dir),
-            dir?.let { com.orbit.browser.browser.download.DownloadDir.label(it) } ?: getString(R.string.dl_set_dir_default)
-        ) { chooseDownloadDir() }
-        switch(getString(R.string.dl_set_ask), getString(R.string.dl_set_ask_sum), prefs.dlAsk) { prefs.dlAsk = it }
+            getString(R.string.pref_clear_exit),
+            if (prefs.clearOnExit) getString(R.string.clr_exit_sum, ClearDataDialog.names(this, exitItems)) else null,
+            prefs.clearOnExit
+        ) { on ->
+            if (!on) { prefs.clearOnExit = false; build() }
+            else ClearDataDialog.show(this, exitItems.ifEmpty { BrowsingData.DEFAULT_EXIT }, pickOnly = true, onCancel = { build() }) { picked ->
+                prefs.clearExitItems = BrowsingData.Item.format(picked)
+                prefs.clearOnExit = true
+                build()
+            }
+        }
+        // 인터넷 사용 기록 삭제 (W34, 명세 8.4): 바로 지우지 않고 항목을 고르는 확인 창을 띄운다
+        action(getString(R.string.pref_clear_now), null) {
+            ClearDataDialog.show(this, BrowsingData.DEFAULT_NOW, pickOnly = false) { done ->
+                toast(getString(R.string.clr_done, ClearDataDialog.names(this, done)))
+            }
+        }
 
+        // W34: 이미지 차단·사이트 권한·데이터는 고급으로, 다운로드는 일반으로 옮겼다
         header(R.string.set_sub_backup)
         action(getString(R.string.set_backup_export), getString(R.string.set_backup_export_sum)) {
             exportLauncher.launch(SettingsRules.backupFileName(System.currentTimeMillis()))
@@ -391,7 +392,7 @@ class SettingsActivity : AppCompatActivity() {
         note(getString(R.string.sites_perm_note))
         val denied = getString(R.string.sites_perm_denied)
         action(getString(R.string.sites_perm_location), denied, null)
-        action(getString(R.string.sites_perm_camera), denied, null)
+        action(getString(R.string.sites_perm_camera), getString(R.string.sites_perm_camera_val), null)
         action(getString(R.string.sites_perm_mic), denied, null)
         action(getString(R.string.sites_perm_notify), getString(R.string.sites_perm_unsupported), null)
         action(
@@ -689,6 +690,10 @@ class SettingsActivity : AppCompatActivity() {
         groupReset(R.string.adv_group_video)
 
         header(R.string.adv_group_data)
+        // W34: 모바일 데이터에서만 적용 (기본 켬)
+        switch(getString(R.string.ds_mobile_only), getString(R.string.ds_mobile_only_sum), prefs.dsMobileOnly) {
+            prefs.dsMobileOnly = it
+        }.resettable(on, Prefs.AdvKey.DS_MOBILE_ONLY)
         switch(getString(R.string.ds_no_autoplay), getString(R.string.ds_no_autoplay_sum), prefs.dsNoAutoplay) {
             prefs.dsNoAutoplay = it
         }.resettable(off, Prefs.AdvKey.DS_NO_AUTOPLAY)
@@ -704,12 +709,18 @@ class SettingsActivity : AppCompatActivity() {
         switch(getString(R.string.ds_save_data), getString(R.string.ds_save_data_sum), prefs.dsSaveData) {
             prefs.dsSaveData = it
         }.resettable(off, Prefs.AdvKey.DS_SAVE_DATA)
+        // W34: 개인정보·데이터에서 옮겨 왔다
+        switch(getString(R.string.pref_block_images), getString(R.string.pref_block_images_sum), prefs.blockImages) {
+            prefs.blockImages = it
+        }.resettable(off, Prefs.AdvKey.BLOCK_IMAGES)
         groupReset(R.string.adv_group_data)
 
         header(R.string.adv_group_privacy)
         switch(getString(R.string.pref_js), getString(R.string.adv_js_sum), prefs.javaScriptEnabled) {
             prefs.javaScriptEnabled = it
         }.resettable(on, Prefs.AdvKey.JAVASCRIPT)
+        // 사이트 권한·데이터 (W31, 명세 8.3). W34: 개인정보·데이터에서 옮겨 왔다. 설정값이 아니라 초기화 대상이 아니다
+        action(getString(R.string.set_sites), getString(R.string.set_sites_sum)) { open(SEC_SITES) }
         val wv = try { android.webkit.WebView.getCurrentWebViewPackage() } catch (e: Exception) { null }
         action(getString(R.string.dev_webview_version), wv?.let { "${it.packageName} ${it.versionName}" } ?: "-", null)
         // 진단 데이터: manifest의 android.webkit.WebView.MetricsOptOut=true 로 이 앱에서는 늘 꺼져 있다 (W30 사용자 결정).
@@ -1310,19 +1321,6 @@ class SettingsActivity : AppCompatActivity() {
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
-    }
-
-    private fun engineSummary(): String = buildString {
-        append(
-            when (adblock.state) {
-                AdblockService.State.READY -> getString(R.string.engine_ready)
-                AdblockService.State.LOADING -> getString(R.string.engine_loading)
-                AdblockService.State.FAILED -> getString(R.string.engine_failed)
-                AdblockService.State.IDLE -> "—"
-            }
-        )
-        append(" · ")
-        append(getString(R.string.blocked_total, adblock.blockedTotal.toString()))
     }
 
     private fun pad(view: View): View {

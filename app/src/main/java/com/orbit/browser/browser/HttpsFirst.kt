@@ -12,8 +12,12 @@ import com.orbit.browser.protect.ProtectHosts
  * 이 object의 판정·주소 변환은 Android 클래스에 의존하지 않는다(단위 시험용). WebView 쪽 처리는 [HttpsFirstNav].
  */
 object HttpsFirst {
-    /** 이 시간 안에 https 문서가 열리기 시작하지 않으면 실패로 본다. */
-    const val TIMEOUT_MS = 12_000L
+    /**
+     * 이 시간 안에 https 문서가 열리기 시작하지 않으면 실패로 본다. 12초였는데(W31), 443 포트가 연결만 받고 답하지 않는
+     * http 전용 사이트에서 경고 화면까지 10초쯤 걸려 줄였다 (W32). 다른 브라우저는 3초를 쓴다. 느린 망에서 정상 사이트가
+     * 넘길 수 있어 그보다는 길게 둔다.
+     */
+    const val TIMEOUT_MS = 5_000L
 
     /** 경고 화면의 버튼이 가는 주소의 호스트. "계속"은 탭마다 새로 만드는 값(nonce)이 맞아야 듣는다: 웹 페이지가 흉내 내지 못한다. */
     const val ACTION_HOST = "httpsfirst.invalid"
@@ -83,7 +87,9 @@ object HttpsFirst {
             else -> return null
         }
         val h = hostOf(url)
-        return if (session.contains(h) || allowed(h)) null else up
+        // 하위 도메인도 같이 본다(저장하는 목록과 같은 규칙): 허용한 사이트가 곧바로 하위 도메인으로 넘기는 경우 (W32)
+        val inSession = synchronized(session) { session.any { h == it || h.endsWith(".$it") } }
+        return if (inSession || allowed(h)) null else up
     }
 
     private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")

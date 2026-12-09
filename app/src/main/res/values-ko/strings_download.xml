@@ -45,4 +45,13 @@
     <string name="dl_reason_empty">파일이 비어 있어요</string>
     <string name="dl_reason_file">파일을 저장하지 못했어요</string>
     <string name="dl_reason_unknown">알 수 없는 오류</string>
+    <string name="file_notice_pdf">이 페이지에 PDF %1$d개</string>
+    <string name="file_notice_files">이 페이지에 파일 %1$d개</string>
+    <string name="file_notice_get">받기</string>
+    <string name="file_notice_pick_open">열 파일</string>
+    <string name="file_notice_pick_get">받을 파일</string>
+    <string name="file_notice_opening">여는 중…</string>
+    <string name="file_notice_open_failed">파일을 열지 못했어요</string>
+    <string name="file_ph_pdf">PDF 문서 — 눌러서 열기</string>
+    <string name="file_ph_file">파일 — 눌러서 열기</string>
 </resources>

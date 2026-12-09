@@ -20,7 +20,7 @@
     <string name="home_duplicate">Already added as \"%1$s\"</string>
     <string name="home_add_tile">Add</string>
     <string name="home_empty_local">Add sites to start your local page.</string>
-    <string name="home_hide_confirm">Hide this site from the home screen? Your history is kept.</string>
+    <string name="home_hide_confirm">Hide this site from the local page? Your history is kept.</string>
     <string name="home_hide">Hide</string>
     <string name="home_frequent_header">Frequently visited</string>
 </resources>

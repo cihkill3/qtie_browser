@@ -224,13 +224,24 @@ class TabManager(
         web.webViewClient = OrbitWebViewClient(context, tab, adblock, prefs, clientCallbacks)
         web.webChromeClient = OrbitChromeClient(tab, chromeHost)
         web.setDownloadListener { url, ua, disposition, mime, size ->
+            // 사용자가 시작하지 않은 프레임의 다운로드(첫 화면의 PDF iframe 등)는 묻지 않고 막아 둔다 (W32)
+            if (tab.autoDl.isAuto(url, android.os.SystemClock.elapsedRealtime())) {
+                val file = com.orbit.browser.browser.download.AutoDownloads.Blocked(
+                    url, DownloadPolicy.fileName(url, disposition, mime), mime, size, disposition, ua,
+                )
+                if (clientCallbacks.onAutoDownload(tab, file)) return@setDownloadListener
+            }
             onDownload(tab, url, ua, disposition, mime, size)
         }
+        com.orbit.browser.browser.download.PageDownloads.of(web)?.onOpenFile = { u -> clientCallbacks.onBlockedFileTapped(tab, u) }
         // Sekme uyandığında masaüstü tercihi korunmalı.
         // 데스크톱 모드는 전체 설정이다 (W31): 새 탭·깨어난 탭도 같은 상태로.
         tab.desktopMode = prefs.desktopGlobal
         if (tab.desktopMode) WebViewFactory.applyDesktopMode(web, true)
-        web.onUserTap = { SoundGate.onTap(tab.sound, web, prefs) }
+        web.onUserTap = {
+            tab.autoDl.onUserTap(android.os.SystemClock.elapsedRealtime())
+            SoundGate.onTap(tab.sound, web, prefs)
+        }
         com.orbit.browser.media.RateKeep.attach(web, tab.rates) { tab.pageUrl }
         com.orbit.browser.media.PosKeep.attach(web, tab.pos, remember = !tab.incognito)
         // 이미 열려 있던 탭의 WebView를 새로 만드는 것(휴면에서 깨움, 렌더러 종료 뒤, 탭 복원)은 사용자의 이동이 아니다:
@@ -426,6 +437,21 @@ class TabManager(
     }
 
     fun updateTheme() {
+        // 설정 화면에서 웹 다크 모드를 바꾸고 돌아왔다 (W34): 다크 판정은 WebView를 만들 때의 문맥을 따르므로, 어긋난
+        // WebView는 상태를 저장해 휴면시키고 현재 탭은 바로 다시 깨운다(메뉴의 전환 명령은 recreateLive가 같은 일을 한다).
+        // 재생 중·파일 선택 중인 뒤쪽 탭은 두었다가 다음에 깨어날 때 반영한다 — 그동안 바탕색은 밝게 둔다(applyBaseBackground).
+        val cur = current
+        var again = false
+        for (t in ArrayList(_tabs)) {
+            val w = t.webView ?: continue
+            if (!WebViewFactory.darkStale(w, prefs, context)) continue
+            if (t === cur || canSleep(t)) {
+                liveOrder.remove(t)
+                hibernate(t)
+                if (t === cur) again = true
+            }
+        }
+        if (again && cur != null) select(cur)
         for (tab in _tabs) {
             tab.webView?.let {
                 WebViewFactory.applyTheme(it, prefs)

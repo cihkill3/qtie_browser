@@ -10,6 +10,7 @@ import java.util.WeakHashMap
 
 /**
  * 데이터 절약 (명세 5.22, W30). 고급 설정의 옵션 다섯 개, 모두 기본 끔. 특정 사이트 전용 코드는 없다.
+ * W34: "모바일 데이터에서만 적용"(기본 켬)이 켜져 있으면 요금이 없는 연결(Wi-Fi 등)에서는 다섯 옵션이 꺼진 것처럼 동작한다.
  *
  * WebView는 사이트의 화질이나 요청 헤더를 앱이 직접 정하게 해 주지 않는다. 그래서 할 수 있는 만큼만 한다:
  * - 자동 재생 막기: 사용자가 누르기 전의 재생(play() 호출, autoplay 속성)을 문서 안에서 되돌린다.
@@ -39,14 +40,63 @@ object DataSaver {
         val any: Boolean get() = noAutoplay || lowQuality || lazyImages || noPrefetch || saveData
     }
 
+    /** 지금 적용할 옵션. "모바일 데이터에서만 적용"(W34)이 켜져 있고 요금이 없는 연결이면 모두 끈 것과 같다. */
     fun opts(prefs: Prefs) =
-        Opts(prefs.dsNoAutoplay, prefs.dsLowQuality, prefs.dsLazyImages, prefs.dsNoPrefetch, prefs.dsSaveData)
+        if (active(prefs)) Opts(prefs.dsNoAutoplay, prefs.dsLowQuality, prefs.dsLazyImages, prefs.dsNoPrefetch, prefs.dsSaveData) else Opts()
+
+    // ---- 모바일 데이터에서만 적용 (W34) ----
+
+    /** 지금 연결에 데이터 요금이 붙는가(모바일 데이터, 요금제 표시가 된 Wi-Fi). 모르면 true(절약하는 쪽). */
+    @Volatile private var metered = true
+    /** 시험용: 연결 상태를 이 값으로 본다. */
+    @Volatile var debugMetered: Boolean? = null
+        set(v) { field = v; main.post { reapply() } }
+    private var watching = false
+    private var lastPrefs: Prefs? = null
+    private val known = java.util.Collections.newSetFromMap(WeakHashMap<WebView, Boolean>())
+    // 단위 시험(JVM)에서는 Looper가 없다: 쓸 때 만든다
+    private val main by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
+
+    fun meteredNow(): Boolean = debugMetered ?: metered
+
+    /** 데이터 절약 옵션을 지금 적용하는가. */
+    fun active(prefs: Prefs): Boolean = !prefs.dsMobileOnly || meteredNow()
+
+    /** 기본 연결이 바뀌는 것을 지켜본다(앱에서 한 번). 바뀌면 열려 있는 WebView에 다시 맞춘다: 다음 문서부터 반영된다. */
+    private fun watch(context: android.content.Context) {
+        if (watching) return
+        watching = true
+        val cm = context.applicationContext.getSystemService(android.net.ConnectivityManager::class.java) ?: return
+        try {
+            metered = cm.isActiveNetworkMetered
+            cm.registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
+                override fun onCapabilitiesChanged(network: android.net.Network, caps: android.net.NetworkCapabilities) =
+                    update(!caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED))
+            })
+        } catch (t: Throwable) {
+            Log.w(TAG, "연결 상태를 읽지 못함: " + t.message)
+        }
+    }
+
+    private fun update(m: Boolean) {
+        if (m == metered) return
+        metered = m
+        main.post { reapply() }
+    }
+
+    private fun reapply() {
+        val p = lastPrefs ?: return
+        for (w in known.toList()) try { apply(w, p) } catch (_: Throwable) { }
+    }
 
     private class Installed(val source: String, val handler: ScriptHandler)
     private val installed = WeakHashMap<WebView, Installed>()
 
-    /** 새 WebView와 설정이 바뀐 뒤(onResume)에 부른다. 다음 문서부터 반영된다. */
+    /** 새 WebView와 설정이 바뀐 뒤(onResume), 연결이 바뀐 뒤에 부른다. 다음 문서부터 반영된다. */
     fun apply(web: WebView, prefs: Prefs) {
+        lastPrefs = prefs
+        known.add(web)
+        watch(web.context)
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
         val want = script(opts(prefs))
         val cur = installed[web]
@@ -71,7 +121,7 @@ object DataSaver {
 
     /** 앱이 직접 여는 요청(loadUrl)에 붙일 헤더. */
     fun headers(prefs: Prefs): Map<String, String> =
-        if (prefs.dsSaveData) mapOf("Save-Data" to "on") else emptyMap()
+        if (prefs.dsSaveData && active(prefs)) mapOf("Save-Data" to "on") else emptyMap()
 
     private val SCRIPT = """
 (function(){

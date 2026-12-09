@@ -296,8 +296,15 @@ class BrowserDb private constructor(context: Context) :
         return out
     }
 
-    fun clearHistory() {
-        io.execute { writableDatabase.delete("history", null, null) }
+    /**
+     * 방문 기록을 지운다. [since]가 0보다 크면 그 시각(ms) 뒤에 마지막으로 방문한 주소만 지운다 (W34: 기간 선택).
+     * 기록은 주소마다 한 줄(마지막 방문 시각)이라, 그 기간에 다시 간 주소는 예전 방문 횟수와 함께 지워진다.
+     */
+    fun clearHistory(since: Long = 0L) {
+        io.execute {
+            if (since <= 0L) writableDatabase.delete("history", null, null)
+            else writableDatabase.delete("history", "last_visit >= ?", arrayOf(since.toString()))
+        }
     }
 
     // ----------------------------------------------------------------- yer imleri

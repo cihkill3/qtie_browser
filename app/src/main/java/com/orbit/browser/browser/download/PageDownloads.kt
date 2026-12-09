@@ -210,6 +210,8 @@ class PageDownloads private constructor(private val web: WebView) {
             }
             // download 속성이 붙은 http 링크를 눌렀다: 그 주소로 가는 요청은 앱이 먼저 받는다 (W20-5)
             "dl" -> DownloadIntercept.expect(m.optString("u"))
+            // 막아 둔 파일의 자리 표시를 눌렀다 (W32). 받는 쪽이 사용자가 방금 눌렀는지, 막아 둔 주소인지 확인한다
+            "openfile" -> m.optString("u").takeIf { it.isNotEmpty() && it.length <= 2048 }?.let { u -> onOpenFile?.invoke(u) }
             "formdata" -> formWaiters[m.optString("id")]?.let { w ->
                 if (m.optInt("none") == 1) {
                     if (--w.left <= 0) { formWaiters.remove(m.optString("id")); w.cb(null) }
@@ -418,4 +420,7 @@ class PageDownloads private constructor(private val web: WebView) {
     }
 
     private var handler: ScriptHandler? = null
+
+    /** 막아 둔 파일의 자리 표시가 눌렸다 (W32). 메인 스레드. */
+    var onOpenFile: ((String) -> Unit)? = null
 }

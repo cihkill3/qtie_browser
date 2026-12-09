@@ -14,4 +14,6 @@
     <string name="sound_after_touch_sum">After you tap a site once in a tab, media can start with sound when you reload or move within that site. On a different site you need to tap again.</string>
     <string name="video_rate_title">Two-finger speed control</string>
     <string name="video_rate_sum">In a full-screen video, swipe up or down with two fingers to change the speed. Tap with two fingers for 1x.</string>
+    <!-- W33: fullscreen rotate button -->
+    <string name="fs_rotate">Rotate screen</string>
 </resources>

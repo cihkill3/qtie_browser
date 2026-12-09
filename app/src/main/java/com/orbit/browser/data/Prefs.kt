@@ -166,6 +166,11 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_CLEAR_EXIT, false)
         set(v) = sp.edit { putBoolean(KEY_CLEAR_EXIT, v) }
 
+    /** 종료할 때 지울 항목 (W34, [BrowsingData.Item]의 key를 쉼표로). 기본은 W34 전과 같은 기록·쿠키·캐시. */
+    var clearExitItems: String
+        get() = sp.getString(KEY_CLEAR_EXIT_ITEMS, null) ?: BrowsingData.Item.format(BrowsingData.DEFAULT_EXIT)
+        set(v) = sp.edit { putString(KEY_CLEAR_EXIT_ITEMS, v) }
+
     // ------------------------------------------------------------------ engelleme
 
     // Bu üçü istek başına okunur; değerleri [Hot] içinde bellekte tutulur.
@@ -229,6 +234,12 @@ class Prefs(context: Context) {
 
     fun isAllowlisted(host: String): Boolean =
         host.isNotEmpty() && Hot.allowlist.contains(host)
+
+    /** 광고 차단 예외 사이트를 모두 지운다 (W34: 사용 기록 삭제의 "사이트별 설정"). */
+    fun clearAllowlist() {
+        Hot.allowlist = emptySet()
+        sp.edit { putStringSet(KEY_ALLOWLIST, emptySet()) }
+    }
 
     fun setAllowlisted(host: String, allowed: Boolean) {
         if (host.isEmpty()) return
@@ -517,9 +528,12 @@ class Prefs(context: Context) {
         const val DS_LAZY_IMAGES = "ds_lazy_images"
         const val DS_NO_PREFETCH = "ds_no_prefetch"
         const val DS_SAVE_DATA = "ds_save_data"
+        const val DS_MOBILE_ONLY = "ds_mobile_only"
         const val JAVASCRIPT = "javascript"
         const val OPTIMIZATIONS = "optimizations"
         const val GPU_EASE = "gpu_ease"
+        /** W34: 이미지 차단을 고급 › 데이터 절약으로 옮기며 초기화 대상에 넣었다. 저장 키(KEY_BLOCK_IMAGES)와 같다. */
+        const val BLOCK_IMAGES = "block_images"
     }
 
     // ---------------------------------------------------------- W31
@@ -596,6 +610,14 @@ class Prefs(context: Context) {
     var dsSaveData: Boolean
         get() = sp.getBoolean(AdvKey.DS_SAVE_DATA, false)
         set(v) = sp.edit { putBoolean(AdvKey.DS_SAVE_DATA, v) }
+
+    /**
+     * 데이터 절약을 모바일 데이터(요금이 붙는 연결)에서만 적용 (W34). 기본 켬: Wi-Fi 같은 연결에서는 위 다섯 옵션이
+     * 꺼진 것처럼 동작한다. 끄면 연결과 관계없이 늘 적용한다.
+     */
+    var dsMobileOnly: Boolean
+        get() = sp.getBoolean(AdvKey.DS_MOBILE_ONLY, true)
+        set(v) = sp.edit { putBoolean(AdvKey.DS_MOBILE_ONLY, v) }
 
     /** 저장한 값을 지워 코드의 기본값으로 되돌린다 (고급 설정의 "기본값으로"·"이 묶음 초기화"·"전체 초기화"). */
     fun resetToDefault(keys: Collection<String>) {
@@ -869,6 +891,7 @@ class Prefs(context: Context) {
         private const val KEY_SAFE_BROWSING = "safe_browsing"
         private const val KEY_HISTORY = "save_history"
         private const val KEY_CLEAR_EXIT = "clear_on_exit"
+        private const val KEY_CLEAR_EXIT_ITEMS = "clear_exit_items"
         private const val KEY_ADBLOCK = "adblock"
         private const val KEY_COSMETIC = "cosmetic"
         private const val KEY_GENERIC_COSMETIC = "generic_cosmetic"

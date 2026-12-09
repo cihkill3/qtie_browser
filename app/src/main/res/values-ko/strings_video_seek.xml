@@ -14,4 +14,6 @@
     <string name="sound_after_touch_sum">탭에서 한 번 누른 사이트는 새로고침하거나 같은 사이트 안에서 옮겨 가도 소리가 켜진 채 재생을 시작할 수 있습니다. 다른 사이트로 가면 다시 눌러야 합니다.</string>
     <string name="video_rate_title">두 손가락으로 속도 조절</string>
     <string name="video_rate_sum">전체화면 영상에서 두 손가락으로 위로 밀면 빠르게, 아래로 밀면 느리게. 두 손가락으로 톡 치면 1배.</string>
+    <!-- W33: 전체화면 회전 버튼 -->
+    <string name="fs_rotate">화면 돌리기</string>
 </resources>

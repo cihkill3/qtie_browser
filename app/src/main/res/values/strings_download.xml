@@ -45,4 +45,13 @@
     <string name="dl_reason_empty">the file was empty</string>
     <string name="dl_reason_file">could not save the file</string>
     <string name="dl_reason_unknown">unknown error</string>
+    <string name="file_notice_pdf">PDFs on this page: %1$d</string>
+    <string name="file_notice_files">Files on this page: %1$d</string>
+    <string name="file_notice_get">Download</string>
+    <string name="file_notice_pick_open">Open which file?</string>
+    <string name="file_notice_pick_get">Download which file?</string>
+    <string name="file_notice_opening">Opening…</string>
+    <string name="file_notice_open_failed">Couldn\'t open the file</string>
+    <string name="file_ph_pdf">PDF document — tap to open</string>
+    <string name="file_ph_file">File — tap to open</string>
 </resources>

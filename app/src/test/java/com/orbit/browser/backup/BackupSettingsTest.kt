@@ -20,6 +20,7 @@ class BackupSettingsTest {
                     "protectDoh" -> "quad9"
                     "protectDohUrl" -> "https://dns.example/dns-query"
                     "protectUpstream" -> "socks5://127.0.0.1:1080"
+                    "clearExitItems" -> "history,cache"
                     else -> "KO"
                 }
                 is SettingType.Commands -> listOf("BACK", "RELOAD", "NEW_TAB")

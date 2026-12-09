@@ -95,6 +95,7 @@ class MainActivity : AppCompatActivity(),
 
     /** 위쪽 찾기 바 (W4-FIND). */
     private lateinit var findBar: com.orbit.browser.ui.find.FindBar
+    private lateinit var fileNotice: FileNotice
 
     /** 인수 시험 자동화 통로 (debug 빌드만, VERIFY). */
     private val debugHook = DebugHook(
@@ -141,6 +142,8 @@ class MainActivity : AppCompatActivity(),
         val log = { s: String -> android.util.Log.i(DebugHook.TAG, "$k $s") }
         return when (k) {
             "pref" -> DebugHook.setPref(prefs, v)
+            // W34 시험: 데이터 요금이 붙는 연결인 것처럼(1) / 아닌 것처럼(0) / 실제 상태로(빈 값)
+            "dsmetered" -> { com.orbit.browser.browser.DataSaver.debugMetered = when (v) { "1" -> true; "0" -> false; else -> null }; "metered=" + com.orbit.browser.browser.DataSaver.meteredNow() }
             // W31 시험: "앞부분|바꿀 앞부분" (비우면 해제). 이번 실행의 http 허용도 지운다
             "hfmap" -> {
                 com.orbit.browser.browser.HttpsFirst.debugMap = if (v.contains('|')) v.substringBefore('|') to v.substringAfter('|') else null
@@ -303,6 +306,8 @@ class MainActivity : AppCompatActivity(),
 
     /** 영상 스와이프 탐색·재생 속도 표시(명세 5.14, 5.17). 웹앱 창과 같은 것을 쓴다 (W20-6). */
     private val seekOverlay by lazy { VideoSeekOverlay(this) }
+    /** 전체화면 영상 위의 회전 버튼 (W33). */
+    private val fsRotate by lazy { com.orbit.browser.media.FsRotateButton(this) { binding.fullscreenContainer } }
 
     /** Стартовый экран показывает «Loading filters…», пока движок не собран;
      * listener поднимает перерисовку, когда состояние меняется (READY → «Total…»). */
@@ -345,6 +350,11 @@ class MainActivity : AppCompatActivity(),
         setupTabStrip()
         setupHome()
         setupBackHandling()
+        fileNotice = FileNotice(this, findViewById(R.id.file_notice), object : FileNotice.Host {
+            override val currentTab: Tab? get() = tabs.current
+            override fun download(tab: Tab, file: com.orbit.browser.browser.download.AutoDownloads.Blocked) =
+                startDownload(tab, file.url, file.userAgent, file.contentDisposition, file.mime, file.size)
+        })
         findBar = com.orbit.browser.ui.find.FindBar(findViewById(R.id.find_bar))
         findBar.onVisibilityChanged = { showing ->
             // 찾는 동안 바 자동 숨김을 멈춘다 (명세 5.4)
@@ -445,6 +455,11 @@ class MainActivity : AppCompatActivity(),
             .put("guidePending", prefs.guidePending).put("seedLocalPending", prefs.seedLocalPending))
         o.put("requested", requestedOrientation)
         o.put("landscape", resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE)
+        o.put("fsRotate", fsRotate.debug())
+        o.put("dsActive", com.orbit.browser.browser.DataSaver.active(prefs))
+        o.put("dsMetered", com.orbit.browser.browser.DataSaver.meteredNow())
+        o.put("historyCount", try { db.readableDatabase.rawQuery("SELECT COUNT(*) FROM history", null).use { c -> if (c.moveToFirst()) c.getInt(0) else -1 } } catch (t: Throwable) { -1 })
+        o.put("downloadCount", try { Downloads.store(this).list().size } catch (t: Throwable) { -1 })
         // W17: 길게 누르기 메뉴 시험용
         o.put("customRules", prefs.customRules)
         o.put("lpCopied", com.orbit.browser.ui.LongPressMenu.lastCopied)
@@ -477,6 +492,7 @@ class MainActivity : AppCompatActivity(),
         o.put("main", DebugHook.arr(prefs.bottomMainActions)).put("sub", DebugHook.arr(prefs.bottomSubActions))
         o.put("enabled", DebugHook.arr(com.orbit.browser.browser.command.Command.entries.filter { isEnabled(it) }.map { it.id }))
         o.put("loading", isLoading)
+        if (::fileNotice.isInitialized) o.put("fileNotice", fileNotice.debugState(tabs.current))
         o.put("progressBar", org.json.JSONObject().put("vis", binding.pageProgress.visibility).put("p", binding.pageProgress.progress)
             .put("ty", binding.pageProgress.translationY.toDouble()).put("h", binding.pageProgress.height).put("tabProgress", tabs.current?.progress ?: -1))
         val wc = IntArray(2).also { binding.webContainer.getLocationOnScreen(it) }
@@ -668,6 +684,11 @@ class MainActivity : AppCompatActivity(),
         tabs.updateTheme()
         // Ayarlardan dönülmüş olabilir: kozmetik ve performans çalışma zamanı
         // canlı görünüme eklenir ya da kaldırılır.
+        // 설정의 사용 기록 삭제에서 "열린 탭"을 지웠다 (W34): 모두 닫고 로컬 페이지 탭 하나만 남긴다
+        if (BrowsingData.takeCloseTabs()) {
+            val keep = tabs.newTab(Prefs.HOME_URL, false)
+            for (t in ArrayList(tabs.tabs)) if (t !== keep) tabs.close(t)
+        }
         var needsReload = false
         tabs.tabs.forEach { tab ->
             tab.webView?.let {
@@ -717,12 +738,17 @@ class MainActivity : AppCompatActivity(),
         debugHook.unregister(this)
         Downloads.store(this).removeListener(downloadListener)
         downloadFlow.close()
+        if (::fileNotice.isInitialized) fileNotice.close()
         if (com.orbit.browser.ui.LongPressMenu.host === longPressHost) com.orbit.browser.ui.LongPressMenu.host = null
         VideoOrientation.restore(this)
         com.orbit.browser.util.AppVisibility.removeOnHidden(appHidden)
         adblock.removeListener(engineListener)
         if (com.orbit.browser.media.PosKeep.onChange === posChanged) com.orbit.browser.media.PosKeep.onChange = null
-        if (prefs.clearOnExit && isFinishing) BrowsingData.clear(this)
+        // 종료 시 데이터 삭제 (W34): 설정에서 고른 항목만 지운다
+        if (prefs.clearOnExit && isFinishing) {
+            BrowsingData.clear(this, BrowsingData.Item.parse(prefs.clearExitItems))
+            BrowsingData.takeCloseTabs()   // 탭은 바로 아래에서 닫힌다
+        }
         tabs.closeAll()
         super.onDestroy()
     }
@@ -1178,6 +1204,7 @@ class MainActivity : AppCompatActivity(),
         val loadingNow = tab != null && !home && tab.progress in 1..99
         if (loadingNow != isLoading) { isLoading = loadingNow; updateReloadIcon() }
         updateProgress(tab)
+        if (::fileNotice.isInitialized) fileNotice.update(tab)
 
         // Sekme değişti mi? URL çubuğunun içeriği o an odaklı olsa bile
         // yeni sekmenin adresine zorla senkronlanır.
@@ -1814,6 +1841,8 @@ class MainActivity : AppCompatActivity(),
 
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
         val a = ev.actionMasked
+        // 전체화면 영상: 화면을 건드리면 회전 버튼을 잠깐 보인다 (W33)
+        if (a == android.view.MotionEvent.ACTION_DOWN && customView != null) fsRotate.poke()
         val enabled = a == android.view.MotionEvent.ACTION_DOWN && tapDragEnabled(ev)
         if (enabled) {
             // 첫 탭이 링크·입력칸·전화번호 위였으면 이번 흐름은 제스처가 아니다.
@@ -2315,6 +2344,8 @@ class MainActivity : AppCompatActivity(),
         // 안쪽 스크롤 상자만 있는 SPA에서 페이지 이동 때마다 바가 나타났다. 대신 그런 문서에서는 아래로 끌면 언제든 바가 나온다.
         // 다크 모드에서 영상 컨트롤(위치바)이 안 보이는 문제 보정 (MEDIA, 명세 5.8)
         tab.webView?.evaluateJavascript(DarkControlsFix.scriptFor(prefs.forceDarkWeb && isNightMode()), null)
+        // 막아 둔 파일의 자리 표시: 페이지가 다 그려진 뒤 한 번 더 (W32)
+        if (::fileNotice.isInitialized) fileNotice.place(tab)
         refreshChrome()
     }
 
@@ -2470,6 +2501,7 @@ class MainActivity : AppCompatActivity(),
             ?: tabs.current?.webView?.scrollY ?: 0
         binding.fullscreenContainer.addView(view)
         binding.fullscreenContainer.visibility = View.VISIBLE
+        fsRotate.attach()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         hideSystemBars()
         // 영상 크기를 읽어 가로·세로를 정한다 (MEDIA, 명세 5.8)
@@ -2480,6 +2512,7 @@ class MainActivity : AppCompatActivity(),
         val view = customView ?: return
         customHiddenAt = android.os.SystemClock.uptimeMillis()
         if (com.orbit.browser.BuildConfig.DEBUG) android.util.Log.d("OrbitBack", "hideCustomView")
+        fsRotate.detach()
         binding.fullscreenContainer.removeView(view)
         binding.fullscreenContainer.visibility = View.GONE
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -2558,6 +2591,16 @@ class MainActivity : AppCompatActivity(),
     override fun onHeldDownload(tab: Tab, held: com.orbit.browser.browser.download.HeldDownload) {
         if (isFinishing || isDestroyed || tab !in tabs.tabs) { held.cancel(); return }
         startDownload(tab, held.finalUrl, held.userAgent, null, held.mime, held.total, held)
+    }
+
+    /** 사용자 동작 없이 페이지(iframe 등)가 받으려던 파일: 묻지 않고 막고 알림 줄로 알린다 (W32). */
+    override fun onAutoDownload(tab: Tab, file: com.orbit.browser.browser.download.AutoDownloads.Blocked): Boolean {
+        if (isFinishing || isDestroyed || tab !in tabs.tabs || !::fileNotice.isInitialized) return false
+        return fileNotice.onBlocked(tab, file)
+    }
+
+    override fun onBlockedFileTapped(tab: Tab, url: String) {
+        if (!isFinishing && tab in tabs.tabs && ::fileNotice.isInitialized) fileNotice.onTapped(tab, url)
     }
 
     override fun onFileNavigation(tab: Tab, url: String) {

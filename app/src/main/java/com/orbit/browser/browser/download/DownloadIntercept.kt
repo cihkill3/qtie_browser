@@ -232,6 +232,41 @@ object DownloadIntercept {
         }
     }
 
+    /**
+     * 막아 둔 파일을 열려고 앱이 직접 받는다 (W32). 탭의 쿠키와 보호 연결을 쓰고 리다이렉트를 따라간다.
+     * 2xx 응답(부르는 쪽이 닫는다) 또는 null. 메인 스레드에서 부르지 않는다.
+     */
+    internal fun get(context: Context, tab: Tab, url: String, referer: String?, userAgent: String?): HttpResp? {
+        val app = context.applicationContext
+        val cm = cookieStore(tab)
+        val base = LinkedHashMap<String, String>()
+        base["Accept"] = "*/*"
+        if (!userAgent.isNullOrBlank()) base["User-Agent"] = userAgent
+        if (!referer.isNullOrBlank()) base["Referer"] = referer
+        val startOrigin = originOf(url)
+        val topHost = UrlUtils.host(tab.pageUrl.ifEmpty { tab.mainFrameUrl })
+        val block3p = try { com.orbit.browser.data.Prefs(app).blockThirdPartyCookies } catch (_: Throwable) { false }
+        var u = url
+        var hops = 0
+        while (true) {
+            val hopCm = if (block3p && !InterceptPolicy.sameSite(UrlUtils.host(u), topHost)) null else cm
+            val r = open(app, u, base, hopCm, null, originOf(u) != startOrigin) { }
+            for (v in r.all("Set-Cookie")) try { hopCm?.setCookie(u, v) } catch (_: Throwable) { }
+            val code = r.code
+            if (code in 301..303 || code == 307 || code == 308) {
+                val loc = r.header("Location")?.trim()
+                r.close()
+                if (loc.isNullOrEmpty() || ++hops > MAX_HOPS) return null
+                val next = try { URL(URL(u), loc).toString() } catch (_: Exception) { return null }
+                if (!next.startsWith("http://") && !next.startsWith("https://")) return null
+                u = next
+                continue
+            }
+            if (code !in 200..299) { r.close(); return null }
+            return r
+        }
+    }
+
     /** 요청이 실패한 것처럼 끝낸다(WebView가 오류 화면을 보인다). 이미 보낸 POST를 WebView가 한 번 더 보내지 않게 할 때 쓴다. */
     private fun failed(): Outcome = Outcome.Page(WebResourceResponse("text/plain", "utf-8", null))
 

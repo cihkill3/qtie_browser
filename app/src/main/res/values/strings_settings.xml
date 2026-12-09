@@ -26,7 +26,7 @@
     <string name="set_most_visited">Most visited sites</string>
     <string name="set_most_visited_sum">Show them on the local page</string>
     <string name="set_backup_export">Export backup</string>
-    <string name="set_backup_export_sum">Save settings, bookmarks and home items to a file</string>
+    <string name="set_backup_export_sum">Save settings, bookmarks and local page items to a file</string>
     <string name="set_backup_import">Import backup</string>
     <string name="set_backup_import_sum">Restore from a backup file</string>
     <string name="set_backup_export_done">Backup saved</string>
@@ -62,25 +62,25 @@
     <string name="seektune_reset">Reset to defaults</string>
     <!-- W31: settings home (categories) -->
     <string name="set_cat_general">General</string>
-    <string name="set_cat_general_sum">Home page, search engine, default browser, language</string>
+    <string name="set_cat_general_sum">Home page, search engine, tabs, local page, downloads, Language</string>
     <string name="set_cat_screen">Screen and bars</string>
     <string name="set_cat_screen_sum">Theme, tab strip, top and bottom bars, buttons</string>
     <string name="set_cat_a11y">Text and accessibility</string>
     <string name="set_cat_a11y_sum">Text size, minimum font size, zoom</string>
-    <string name="set_cat_tabs">Tabs and home</string>
-    <string name="set_cat_tabs_sum">Closing and restoring tabs, home screen</string>
+    
+    
     <string name="set_cat_gesture">Gestures and video</string>
     <string name="set_cat_gesture_sum">Pull to refresh, pie, draw gestures, video seeking</string>
     <string name="set_cat_protect">Ad blocking and protection</string>
     <string name="set_cat_protect_sum">Ads and trackers, filter lists, pop-ups, protected connection</string>
-    <string name="set_cat_privacy">Privacy and data</string>
-    <string name="set_cat_privacy_sum">HTTPS first, cookies, history, site data, downloads, backup</string>
+    <string name="set_cat_privacy">Privacy and backup</string>
+    <string name="set_cat_privacy_sum">HTTPS first, cookies, history, clear browsing data, backup</string>
     <string name="set_sub_bars">Top and bottom bars</string>
     <string name="set_sub_sites">Per site</string>
     <string name="set_default_browser">Set as default browser</string>
     <string name="set_default_browser_yes">This is your default browser</string>
     <string name="set_default_browser_no">Open links from other apps with this app</string>
-    <string name="set_licenses">Open source licenses</string>
+    
     <string name="set_protect_list">On for listed sites</string>
     <string name="set_protect_all">On for all sites</string>
     <string name="shield_open_settings">Ad blocking and protection settings</string>
@@ -101,7 +101,7 @@
     <string name="hf_back">Go back</string>
     <string name="hf_continue">Continue over HTTP</string>
     <!-- W31: downloads -->
-    <string name="dl_set_dir">Save location</string>
+    <string name="dl_set_dir">Download location</string>
     <string name="dl_set_dir_default">Download (default)</string>
     <string name="dl_set_dir_pick">Choose another folder…</string>
     <string name="dl_set_dir_failed">This folder cannot be used</string>
@@ -112,9 +112,10 @@
     <string name="set_sites">Site permissions and data</string>
     <string name="set_sites_sum">Data stored by each site, permission status</string>
     <string name="sites_perm">Permissions</string>
-    <string name="sites_perm_note">This app does not ask for location, camera or microphone access. Requests from web sites are denied.</string>
+    <string name="sites_perm_note">This app does not ask for location, camera or microphone access. Requests from pages to use them directly are denied. When you upload a file you can still take a photo or video with your camera app (the camera app does the capturing).</string>
     <string name="sites_perm_location">Location</string>
     <string name="sites_perm_camera">Camera</string>
+    <string name="sites_perm_camera_val">Direct use by pages is denied · taking a photo with the camera app for file upload works</string>
     <string name="sites_perm_mic">Microphone</string>
     <string name="sites_perm_notify">Notifications</string>
     <string name="sites_perm_denied">Denied for all sites</string>
@@ -133,4 +134,32 @@
     <string name="sites_delete_all">Delete data of all sites</string>
     <string name="sites_delete_all_q">Delete the cookies and storage of all sites? Browsing history is kept.</string>
     <string name="sites_deleted">Deleted</string>
+    <!-- W34 -->
+    <string name="set_sub_tabs_local">Tabs and local page</string>
+    <!-- W34: clear browsing data (pick items) -->
+    <string name="clr_delete">Delete</string>
+    <string name="clr_range">Time range</string>
+    <string name="clr_range_hour">Last hour</string>
+    <string name="clr_range_day">Last 24 hours</string>
+    <string name="clr_range_week">Last 7 days</string>
+    <string name="clr_range_all">All time</string>
+    <string name="clr_range_note">The time range applies to browsing history and download history only. Other items are deleted entirely.</string>
+    <string name="clr_history">Browsing history</string>
+    <string name="clr_history_sum">Visited addresses, titles and times. Also removed from address bar suggestions and most visited sites</string>
+    <string name="clr_cookies">Cookies and site data</string>
+    <string name="clr_cookies_sum">Cookies and storage saved by sites. Signs you out of most sites</string>
+    <string name="clr_cache">Cached images and files</string>
+    <string name="clr_cache_sum">Copies kept to open pages faster. Pages may load a little slower next time</string>
+    <string name="clr_downloads">Download history</string>
+    <string name="clr_downloads_sum">Removed from the downloads list only. Downloaded files are not deleted</string>
+    <string name="clr_tabs">Open tabs</string>
+    <string name="clr_tabs_sum">Closes all tabs and leaves one local page tab</string>
+    <string name="clr_site">Site settings</string>
+    <string name="clr_site_sum">Pop-up allowed sites, sites opened over HTTP, ad blocking exceptions, per-site optimization settings</string>
+    <string name="clr_done">Deleted: %1$s</string>
+    <string name="clr_exit_title">Items to delete on exit</string>
+    <string name="clr_exit_sum">Deleted on exit: %1$s</string>
+    <!-- W34: data saving on mobile data only -->
+    <string name="ds_mobile_only">Apply on mobile data only</string>
+    <string name="ds_mobile_only_sum">When on, the data saving options below act as if they were off on unmetered connections such as Wi-Fi (Block images excluded). A connection change takes effect from the next page</string>
 </resources>

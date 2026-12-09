@@ -115,6 +115,9 @@ class PrefsBackupPort(context: Context, private val prefs: Prefs) : BackupSettin
             S("dsLazyImages", { it.dsLazyImages }, { p, v -> (v as? Boolean)?.let { p.dsLazyImages = it } }),
             S("dsNoPrefetch", { it.dsNoPrefetch }, { p, v -> (v as? Boolean)?.let { p.dsNoPrefetch = it } }),
             S("dsSaveData", { it.dsSaveData }, { p, v -> (v as? Boolean)?.let { p.dsSaveData = it } }),
+            // W34
+            S("dsMobileOnly", { it.dsMobileOnly }, { p, v -> (v as? Boolean)?.let { p.dsMobileOnly = it } }),
+            S("clearExitItems", { it.clearExitItems }, { p, v -> (v as? String)?.let { p.clearExitItems = com.orbit.browser.data.BrowsingData.Item.format(com.orbit.browser.data.BrowsingData.Item.parse(it)) } }),
             S("gestureStart", { it.gestureStart }, { p, v -> (v as? Number)?.let { p.gestureStart = it.toInt() } }),
             S("gestureSens", { it.gestureSens }, { p, v -> (v as? Number)?.let { p.gestureSens = it.toInt() } }),
             S("videoSeekExclude", { it.videoSeekExclude }, { p, v -> strings(v)?.let { p.videoSeekExclude = com.orbit.browser.protect.ProtectHosts.parse(it.joinToString("\n")) } }),

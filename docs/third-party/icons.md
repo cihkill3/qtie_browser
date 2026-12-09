@@ -5,6 +5,7 @@ Google Material Symbols Rounded (굵기 400, 광학 크기 24, 24dp). 원본: ht
 | 파일 | Material Symbols 이름 | 채움 |
 |---|---|---|
 | `ic_add` | add | 아니오 |
+| `ic_screen_rotation` | screen_rotation (Material Icons 기본 판, 같은 저장소·같은 라이선스) | — |
 | `ic_back` | arrow_back | 아니오 |
 | `ic_bookmark` | bookmark | 아니오 |
 | `ic_bookmarks` | bookmarks | 아니오 |

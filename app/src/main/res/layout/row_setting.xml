@@ -4,12 +4,12 @@
     android:layout_height="wrap_content"
     android:background="?attr/selectableItemBackground"
     android:gravity="center_vertical"
-    android:minHeight="56dp"
+    android:minHeight="52dp"
     android:orientation="horizontal"
     android:paddingStart="@dimen/screen_margin"
     android:paddingEnd="16dp"
-    android:paddingTop="10dp"
-    android:paddingBottom="10dp">
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
 
     <!-- 첫 화면의 분류 줄에서만 보인다 (W31) -->
     <ImageView
@@ -47,6 +47,7 @@
         android:id="@+id/rowSwitch"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:minHeight="44dp"
         android:clickable="false"
         android:focusable="false"
         android:visibility="gone" />

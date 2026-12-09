@@ -47,4 +47,14 @@ class HttpsFirstTest {
         assertTrue(h.contains("https://httpsfirst.invalid/continue?n=N-1") && h.contains("https://httpsfirst.invalid/back"))
         assertFalse(h.contains("<t>"))
     }
+
+    @Test fun sessionAllowCoversSubdomains() {
+        // 허용한 사이트가 곧바로 하위 도메인으로 넘기는 경우(시크릿 탭은 저장하는 목록 없이 이번 실행의 허용만 쓴다)
+        HttpsFirst.resetSession()
+        HttpsFirst.allowSession("neverssl.example")
+        assertNull(HttpsFirst.target("http://neverssl.example/") { false })
+        assertNull(HttpsFirst.target("http://abc.neverssl.example/online") { false })
+        assertEquals("https://notneverssl.example/", HttpsFirst.target("http://notneverssl.example/") { false })
+        HttpsFirst.resetSession()
+    }
 }

@@ -23,6 +23,19 @@ const BRAVE_SHA = 'c5d44edb831e78260cc1c2c1ca71bfd30f195857'; // brave/adblock-r
 const UBO_TAG = '1.77.4';                                     // gorhill/uBlock
 const TRUSTED = 1;                                            // PermissionMask 비트: 앱 제공 목록만
 
+// Brave 모음에서 넣지 않는 것 (W32, 사용자 결정): 특정 영상 사이트(YouTube) 전용 기능 스크립트.
+// 스토어 판은 특정 사이트 전용 재생 기능(백그라운드 재생·자동 PIP 등)을 싣지 않는다. 여기서 빼야 다음 갱신 때 다시 들어오지 않는다.
+const EXCLUDE = new Set([
+  'brave-auto-pip.js',
+  'brave-video-bg-play.js',
+  'brave-video-bg-play-update.js',
+  'brave-youtube-playback-speed-fix.js',
+  'brave-yt-sabr-fix.js',
+  // W34 (사용자 결정): 남아 있던 같은 종류 둘도 뺀다
+  'brave-youtube-navigation-fix.js',
+  'brave-youtube-theater-fix.js',
+]);
+
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '../..');
 const withUbo = process.argv.includes('--ubo');
 const localOnly = process.argv.includes('--local');
@@ -50,14 +63,16 @@ let uboCount = 0;
 if (localOnly) {
   // 지금 모음에서 앱 자체 항목만 빼고 그대로 둔다. 고지의 출처별 수는 이전 고지에서 읽는다.
   const cur = JSON.parse(fs.readFileSync(path.join(assets, 'resources.json'), 'utf8'));
-  cur.filter(r => !localNames.has(r.name)).forEach(add);
+  cur.filter(r => !localNames.has(r.name) && !EXCLUDE.has(r.name)).forEach(add);
   const prev = fs.readFileSync(path.join(ROOT, 'docs/third-party/scriptlets.md'), 'utf8');
-  brave = { length: Number((prev.match(/MPL-2\.0 \| (\d+)/) || [])[1] || 0) };
+  // 이전 고지의 수에서, 이번에 처음 빠지는 것만큼 줄인다
+  brave = { length: Number((prev.match(/MPL-2\.0 \| (\d+)/) || [])[1] || 0) - cur.filter(r => EXCLUDE.has(r.name)).length };
   uboCount = Number((prev.match(/gorhill\/uBlock.*GPL-3\.0 \| (\d+)/) || [])[1] || 0);
 } else {
 // 1) Brave 모음
 brave = JSON.parse((await get(
   `https://raw.githubusercontent.com/brave/adblock-resources/${BRAVE_SHA}/dist/resources.json`)).toString('utf8'));
+brave = brave.filter(r => !EXCLUDE.has(r.name));
 brave.forEach(add);
 
 // 2) uBO scriptlet + redirect 리소스
@@ -135,6 +150,8 @@ const notice = `# scriptlet·redirect 리소스 고지
 | 이 저장소 \`tools/scriptlets/local\` (${local.join(', ')}) | — | GPL-3.0 | ${local.length} |
 ${withUbo || uboCount ? `| [gorhill/uBlock](https://github.com/gorhill/uBlock) \`src/js/resources\`, \`src/web_accessible_resources\` | \`${UBO_TAG}\` | GPL-3.0 | ${uboCount} |\n` : ''}
 ${withUbo || uboCount ? 'uBlock Origin의 scriptlet을 포함하므로 앱은 GPL-3.0으로 배포한다 (명세 13.3).\n' : 'uBlock Origin scriptlet은 포함하지 않았다. `##+js(...)` 규칙 중 Brave 모음에 없는 이름은 동작하지 않는다.\n'}
+Brave 모음에서 넣지 않은 것(특정 영상 사이트 전용 기능, \`build.mjs\`의 \`EXCLUDE\`): ${[...EXCLUDE].join(', ')}.
+
 \`requiresTrust\` scriptlet은 \`permission = ${TRUSTED}\`로 표시하고, 엔진은 앱이 제공하는 목록에만 이 권한을 준다 (명세 10.2 신뢰 등급).
 `;
 fs.mkdirSync(path.join(ROOT, 'docs/third-party'), { recursive: true });

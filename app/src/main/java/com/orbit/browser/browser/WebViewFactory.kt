@@ -65,8 +65,7 @@ object WebViewFactory {
     @SuppressLint("SetJavaScriptEnabled", "AddJavascriptInterface")
     fun create(context: Context, prefs: Prefs, bridge: CosmeticBridge, incognito: Boolean): OrbitWebView {
         // 웹 다크 모드가 켜져 있으면 앱이 라이트 테마여도 WebView는 다크 문맥으로 만든다 (W4, 위 스타일 설명).
-        val webContext = if (prefs.forceDarkWeb && !isNight(context))
-            android.view.ContextThemeWrapper(context, R.style.ThemeOverlay_Orbit_WebDark) else context
+        val webContext = if (prefs.forceDarkWeb && !isNight(context)) WebDarkContext(context) else context
         val web = OrbitWebView(webContext)
         // Profil, WebView'e başka hiçbir şey yapılmadan önce bağlanmalı.
         val incognitoCookies = if (incognito) IncognitoProfiles.attach(web) else null
@@ -180,13 +179,29 @@ object WebViewFactory {
                 context,
                 if (night) R.color.m3_surface_dark else R.color.m3_surface_light
             )
-            prefs.forceDarkWeb -> androidx.core.content.ContextCompat.getColor(
+            // 어두운 바탕은 이 WebView가 실제로 페이지를 어둡게 바꿀 때만 쓴다 (W34). 라이트 문맥으로 만든 WebView는
+            // 다크 변환이 걸리지 않아, 배경을 칠하지 않은 페이지의 검은 글씨가 어두운 바탕 위에 그려져 안 보였다.
+            prefs.forceDarkWeb && isDarkContext(context) -> androidx.core.content.ContextCompat.getColor(
                 context, R.color.m3_surface_dark
             )
             else -> android.graphics.Color.WHITE
         }
         web.setBackgroundColor(color)
     }
+
+    /** 웹 다크 모드용 문맥: 앱이 라이트 테마여도 WebView가 다크로 판정하게 한다(isLightTheme = false). */
+    private class WebDarkContext(base: Context) : android.view.ContextThemeWrapper(base, R.style.ThemeOverlay_Orbit_WebDark)
+
+    /** 이 문맥으로 만든 WebView가 다크로 판정하는가. */
+    private fun isDarkContext(context: Context): Boolean = context is WebDarkContext || isNight(context)
+
+    /**
+     * WebView를 만든 뒤에 웹 다크 모드 설정이 바뀌어, 만들 때의 문맥이 지금 설정과 어긋났는가 (W34).
+     * WebView의 다크 판정(알고리즘 다크, prefers-color-scheme)은 만들 때의 테마 문맥을 따르고 뒤에 바꿀 수 없다:
+     * 어긋난 WebView는 다시 만들어야 한다([TabManager.updateTheme]).
+     */
+    fun darkStale(web: WebView, prefs: Prefs, base: Context): Boolean =
+        isDarkContext(web.context) != (prefs.forceDarkWeb || isNight(base))
 
     private fun isNight(context: Context): Boolean =
         (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==

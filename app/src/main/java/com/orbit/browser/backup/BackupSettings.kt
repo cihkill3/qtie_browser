@@ -100,7 +100,11 @@ object BackupSettings {
             "shieldDiag", "dsNoAutoplay", "dsLowQuality", "dsLazyImages", "dsNoPrefetch", "dsSaveData",
             // W31
             "popupBlock", "httpsFirst", "dlAsk",
+            // W34
+            "dsMobileOnly",
         )) put(k, bool)
+        // W34: 종료할 때 지울 항목 (BrowsingData.Item의 key를 쉼표로)
+        put("clearExitItems", SettingType.Str(64) { s -> s.isEmpty() || s.split(',').all { it in setOf("history", "cookies", "cache", "downloads", "tabs", "site") } })
         put("pieZoneStart", SettingType.IntRange(25..75))
         put("pieZoneEnd", SettingType.IntRange(25..75))
         put("pieEdgeDp", SettingType.IntRange(12..40))

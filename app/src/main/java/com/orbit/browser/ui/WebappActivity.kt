@@ -59,6 +59,8 @@ class WebappActivity : ComponentActivity(), OrbitWebViewClient.Callbacks, OrbitC
 
     /** 영상 스와이프 탐색·재생 속도 표시. 탭 화면과 같은 것을 쓴다 (W20-6). */
     private val seekOverlay by lazy { VideoSeekOverlay(this) }
+    /** 전체화면 영상 위의 회전 버튼 (W33). 탭 화면과 같다. */
+    private val fsRotate by lazy { com.orbit.browser.media.FsRotateButton(this) { fullscreenContainer } }
     private var debugReceiver: android.content.BroadcastReceiver? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -242,7 +244,7 @@ class WebappActivity : ComponentActivity(), OrbitWebViewClient.Callbacks, OrbitC
                             .put("title", web.title.orEmpty()).put("url", web.url.orEmpty()).put("fullscreen", customView != null)
                             .put("requested", requestedOrientation)
                             .put("landscape", resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE)
-                            .put("seekShown", seekOverlay.visible).put("seekText", seekOverlay.text).toString()
+                            .put("seekShown", seekOverlay.visible).put("seekText", seekOverlay.text).put("fsRotate", fsRotate.debug()).toString()
                         v.startsWith("load:") -> { web.loadUrl(v.substring(5)); "ok" }
                         v == "finish" -> { finish(); "ok" }
                         else -> "?"
@@ -259,6 +261,7 @@ class WebappActivity : ComponentActivity(), OrbitWebViewClient.Callbacks, OrbitC
 
     private fun hideCustomView() {
         val view = customView ?: return
+        fsRotate.detach()
         fullscreenContainer.removeView(view)
         fullscreenContainer.visibility = View.GONE
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -341,6 +344,7 @@ class WebappActivity : ComponentActivity(), OrbitWebViewClient.Callbacks, OrbitC
         customViewCallback = callback
         fullscreenContainer.addView(view)
         fullscreenContainer.visibility = View.VISIBLE
+        fsRotate.attach()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         hideAllBars()
         // 영상 크기를 읽어 가로·세로를 정한다 (명세 5.8). 탭 화면과 같은 경로 (W20-6: 웹앱 창에서는 빠져 있었다)
@@ -349,6 +353,12 @@ class WebappActivity : ComponentActivity(), OrbitWebViewClient.Callbacks, OrbitC
 
     override fun onHideCustomView() {
         hideCustomView()
+    }
+
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        // 전체화면 영상: 화면을 건드리면 회전 버튼을 잠깐 보인다 (W33)
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN && customView != null) fsRotate.poke()
+        return super.dispatchTouchEvent(ev)
     }
 
     override fun onFileChooser(

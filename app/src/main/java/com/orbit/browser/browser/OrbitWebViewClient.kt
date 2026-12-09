@@ -11,6 +11,7 @@ import android.webkit.WebViewClient
 import com.orbit.browser.BuildConfig
 import com.orbit.browser.adblock.AdblockService
 import com.orbit.browser.adblock.RequestTypes
+import com.orbit.browser.browser.download.AutoDownloads
 import com.orbit.browser.browser.download.DownloadIntercept
 import com.orbit.browser.browser.download.HeldDownload
 import com.orbit.browser.browser.download.PageDownloads
@@ -53,6 +54,15 @@ class OrbitWebViewClient(
 
         /** 앱이 먼저 받은 응답이 파일이었다. 확인을 받아 [HeldDownload.accept] 또는 [HeldDownload.cancel]. 메인 스레드. */
         fun onHeldDownload(tab: Tab, held: HeldDownload) { held.cancel() }
+
+        /**
+         * 사용자 동작 없이 페이지(iframe 등)가 일으킨 다운로드다 (W32, [AutoDownloads]). true를 돌려주면 묻지 않고 막은 것이고
+         * 화면이 알림 줄로 알린다. false면 전처럼 확인 창으로 간다(알릴 곳이 없는 화면). 메인 스레드.
+         */
+        fun onAutoDownload(tab: Tab, file: AutoDownloads.Blocked): Boolean = false
+
+        /** 막아 둔 파일의 자리 표시를 사용자가 눌렀다 (W32). 메인 스레드. */
+        fun onBlockedFileTapped(tab: Tab, url: String) {}
 
         /** 새 창의 첫 주소가 광고 팝업 규칙에 걸려 막았다. 탭을 닫고 알린다. 메인 스레드. */
         fun onPopupAdBlocked(tab: Tab) {}
@@ -136,8 +146,19 @@ class OrbitWebViewClient(
         }
         val r = intercept(view, request)
         if (r != null || request.isForMainFrame) return r
+        noteFrameRequest(request)
         // 막지 않은 프레임 이동(숨은 iframe으로 받는 다운로드): 후보면 앱이 먼저 받는다 (W20-5)
         return downloadFirst(request, false)?.response
+    }
+
+    /** 프레임의 문서 요청을 적어 둔다: 이 요청이 다운로드로 끝나면 사용자가 시작한 것인지 가린다 (W32). */
+    private fun noteFrameRequest(request: WebResourceRequest) {
+        if (!"GET".equals(request.method, ignoreCase = true)) return
+        val accept = request.requestHeaders["Accept"] ?: return
+        if (!accept.startsWith("text/html")) return
+        val scheme = request.url.scheme
+        if (scheme != "http" && scheme != "https") return
+        tab.autoDl.onFrameRequest(request.url.toString(), request.hasGesture(), android.os.SystemClock.elapsedRealtime())
     }
 
     /**
@@ -154,7 +175,14 @@ class OrbitWebViewClient(
         }
         return when (val o = DownloadIntercept.fetch(context, tab, request, why, post)) {
             is DownloadIntercept.Outcome.Download -> {
-                mainHandler.post { callbacks.onHeldDownload(tab, o.held) }
+                val held = o.held
+                // 사용자가 시작하지 않은 프레임의 다운로드는 묻지 않고 막아 둔다 (W32). 쥔 응답은 버린다(열거나 받을 때 다시 요청)
+                val start = request.url.toString()
+                val auto = !request.isForMainFrame && post == null && tab.autoDl.isAuto(start, android.os.SystemClock.elapsedRealtime())
+                mainHandler.post {
+                    if (auto && callbacks.onAutoDownload(tab, AutoDownloads.Blocked(start, held.name, held.mime, held.total, null, held.userAgent))) held.cancel()
+                    else callbacks.onHeldDownload(tab, held)
+                }
                 // 204: 이동을 끝내고 지금 페이지를 그대로 둔다. 다운로드 알림(onDownloadStart)도 오지 않는다
                 DownloadIntercept.Outcome.Page(
                     WebResourceResponse("text/plain", "utf-8", 204, "No Content", null, java.io.ByteArrayInputStream(ByteArray(0)))
@@ -222,6 +250,7 @@ class OrbitWebViewClient(
         val host = request.url.host
         // 7.3: POST로 연 기록 항목 표시. WebView 스택에는 요청 방식이 없어 여기서 기억한다.
         if (request.isForMainFrame) {
+            tab.autoDl.onMainRequest(url, android.os.SystemClock.elapsedRealtime())
             // 다운로드 후보(일회용 주소일 수 있다)는 앱이 먼저 받는다 (W20-5). 파일이면 이 탭은 이동하지 않는다
             val first = downloadFirst(request, popupFirst)
             if (first != null && first.response.statusCode == 204) return first.response
@@ -368,8 +397,14 @@ class OrbitWebViewClient(
                 val h = HttpsFirst.hostOf(w.httpUrl)
                 HttpsFirst.allowSession(h)
                 if (!tab.incognito) com.orbit.browser.protect.ProtectHosts.normalize(h)?.let { prefs.httpAllow = (prefs.httpAllow + it).distinct() }
-                // 경고 화면을 기록에 남기지 않게 그 자리에서 바꾼다
-                if (view.settings.javaScriptEnabled) view.evaluateJavascript("location.replace(" + JSONObject.quote(w.httpUrl) + ")", null)
+                // 경고 화면을 기록에 남기지 않게 그 자리에서 바꾼다.
+                // 새 문서가 그려질 때까지 WebView는 앞 화면을 그대로 보여 준다: 느린 사이트에서는 누른 뒤에도 경고가 몇 초씩 남았다 (W32).
+                // 경고 내용을 먼저 지우고(빈 화면 + 진행 막대), 그 화면이 한 번 그려진 뒤에 이동한다.
+                if (view.settings.javaScriptEnabled) view.evaluateJavascript(
+                    "(function(){var u=" + JSONObject.quote(w.httpUrl) + ",d=false;function go(){if(d)return;d=true;location.replace(u);}" +
+                        "try{document.body.innerHTML='';}catch(e){}" +
+                        "try{requestAnimationFrame(function(){requestAnimationFrame(go);});}catch(e){}setTimeout(go,250);})()", null
+                )
                 else view.loadUrl(w.httpUrl)
             }
             "/back" -> if (view.canGoBack()) view.goBack() else callbacks.onHttpsFirstBack(tab)
@@ -446,12 +481,18 @@ class OrbitWebViewClient(
         // düşer; gerçek gezinme başladığına göre artık gereksiz.
         tab.pendingUrl = null
         tab.blockedOnPage = 0
+        tab.autoDl.onDocument()
         // Yeni belge: eski belgenin ses veren çerçeveleri artık yok.
         MediaPlaybackTracker.reset(view)
         tab.allowlisted = prefs.isAllowlisted(UrlUtils.host(url))
         callbacks.onPageUrlChanged(tab, url)
         callbacks.onPageStarted(tab)
         injectCosmetic(view, url)
+    }
+
+    /** 새 문서의 첫 화면이 준비됐다: 화면을 한 번 다시 그리게 한다 (W32, 휴대폰에서 앞 화면이 남아 있다가 화면을 누르면 바뀐 사례). */
+    override fun onPageCommitVisible(view: WebView, url: String) {
+        view.postInvalidateOnAnimation()
     }
 
     override fun onPageFinished(view: WebView, url0: String) {

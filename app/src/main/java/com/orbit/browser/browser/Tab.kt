@@ -61,6 +61,9 @@ class Tab(val id: Long, val incognito: Boolean) {
     @Volatile
     var mainFrameUrl: String = ""
 
+    /** 사용자 동작 없이 페이지가 일으킨 다운로드 판정과 막아 둔 파일 (W32). */
+    val autoDl = com.orbit.browser.browser.download.AutoDownloads()
+
     /**
      * 이 탭에서 사용자가 바꾼 영상 재생 속도(사이트 → 속도, 명세 5.19 W23). 탭을 닫으면 없어지고 저장하지 않는다.
      * 메인 스레드에서만 쓴다.

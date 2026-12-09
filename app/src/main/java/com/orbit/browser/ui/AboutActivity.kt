@@ -28,7 +28,7 @@ class AboutActivity : AppCompatActivity() {
         binding.aboutContactValue.text = getString(R.string.about_contact_url).removePrefix("https://")
         binding.aboutSource.setOnClickListener { open(getString(R.string.about_source_url)) }
         binding.aboutContact.setOnClickListener { open(getString(R.string.about_contact_url)) }
-        // 설정 > 오픈소스 라이선스 (W31): 라이선스 절이 보이게 내려서 연다.
+        // 라이선스 절이 보이게 내려서 연다 (W31). W34에 설정의 "오픈소스 라이선스" 줄은 없앴고, 이 화면 안의 라이선스 절이 고지 경로다.
         if (intent.getBooleanExtra(EXTRA_LICENSES, false)) {
             binding.aboutLicensesHeader.post {
                 (binding.aboutContent.parent as? androidx.core.widget.NestedScrollView)?.scrollTo(0, binding.aboutLicensesHeader.top)
